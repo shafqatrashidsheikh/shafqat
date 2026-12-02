@@ -249,22 +249,13 @@ function About() {
               {institute.name} · Bemina, Srinagar, Jammu &amp; Kashmir
             </p>
             <div className="flex flex-col items-center gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
-              <Link
-                to="/principal-message"
-                className="inline-flex min-h-10 items-center justify-center rounded-[0.6875rem] bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-              >
+              <Link to="/principal-message" className="btn-primary w-full sm:w-auto">
                 Principal&apos;s message
               </Link>
-              <Link
-                to="/academics"
-                className="inline-flex min-h-10 items-center justify-center rounded-[0.6875rem] bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-              >
+              <Link to="/academics" className="btn-primary w-full sm:w-auto">
                 Academic programmes
               </Link>
-              <Link
-                to="/contact"
-                className="inline-flex min-h-10 items-center justify-center rounded-[0.6875rem] bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-              >
+              <Link to="/contact" className="btn-primary w-full sm:w-auto">
                 Contact
               </Link>
             </div>

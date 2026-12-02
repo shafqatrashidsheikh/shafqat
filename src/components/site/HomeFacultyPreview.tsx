@@ -133,7 +133,7 @@ export function HomeFacultyPreview() {
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
-                    <span className="inline-flex items-center rounded-md bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand uppercase tracking-wider">
+                    <span className="inline-flex items-center text-[11px] font-semibold text-brand uppercase tracking-wider">
                       {member.department}
                     </span>
                     {member.experience ? (
@@ -151,7 +151,7 @@ export function HomeFacultyPreview() {
                         alt={member.name}
                         width={44}
                         height={44}
-                        className="size-11 shrink-0 rounded-xl object-cover border border-border"
+                        className="size-11 shrink-0 rounded-xl object-cover object-top border border-border"
                         loading="lazy"
                       />
                     ) : (
@@ -180,7 +180,7 @@ export function HomeFacultyPreview() {
                   ) : null}
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-border/70 flex items-center justify-between text-xs">
+                <div className="mt-5 pt-3 flex items-center justify-between text-xs">
                   <Link
                     to={departmentDetailPath(member.departmentSlug)}
                     className="font-medium text-muted-foreground hover:text-brand transition-colors"

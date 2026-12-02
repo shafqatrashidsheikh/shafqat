@@ -137,7 +137,7 @@ function LoginPage() {
       description={
         <>
           <p>Students sign in with Google or email OTP.</p>
-          <p className="whitespace-nowrap">
+          <p className="text-pretty">
             Principal, HODs, staff &amp; CMS Admin use email and password.
           </p>
         </>

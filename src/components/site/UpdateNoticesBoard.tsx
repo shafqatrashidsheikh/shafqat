@@ -60,11 +60,7 @@ export function UpdateNoticesBoard({
               type="button"
               onClick={() => setCat(c)}
               aria-pressed={cat === c}
-              className={`min-h-11 rounded-lg border px-4 text-sm font-medium transition-colors ${
-                cat === c
-                  ? "border-brand bg-brand text-primary-foreground"
-                  : "border-border bg-surface text-navy hover:bg-light-blue"
-              }`}
+              className={`btn-tab ${cat === c ? "btn-tab-active" : ""}`}
             >
               {c}
             </button>

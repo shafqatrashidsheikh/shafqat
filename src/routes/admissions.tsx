@@ -137,12 +137,9 @@ function Admissions() {
   const sourceTitle = liveDates?.latestNotice?.title?.trim() || "Official JKBOTE admission updates";
   const lastUpdatedLabel = formatAdmissionSourceUpdated(liveDates?.fetchedAt);
 
-  const applyButtonClass =
-    "inline-flex min-h-11 w-auto shrink-0 self-start items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep";
-  const strongApplyClass =
-    "inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-brand-deep";
-  const quietButtonClass =
-    "inline-flex min-h-11 shrink-0 self-start items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep";
+  const applyButtonClass = "btn-primary w-auto shrink-0 self-start";
+  const strongApplyClass = "btn-primary shrink-0 px-6 text-base";
+  const quietButtonClass = "btn-primary shrink-0 self-start";
   const sectionLeadClass = "mt-2 w-full min-w-0 text-sm leading-relaxed text-muted-foreground";
 
   return (

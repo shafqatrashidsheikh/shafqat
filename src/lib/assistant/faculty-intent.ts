@@ -190,25 +190,24 @@ ${people || "- (none beyond Principal)"}
 - JKBOTE intake: https://admission.jkbote.ac.in/intake.html
 - ${FACULTY_DIRECTORY_NOTE}
 
-${
-  cseAsk
-    ? `USER ASKED ABOUT CSE / COMPUTER ENGINEERING FACULTY OR HOD:
+${cseAsk
+      ? `USER ASKED ABOUT CSE / COMPUTER ENGINEERING FACULTY OR HOD:
 - Answer with Er. Roshan Ara as In Charge / Head of Department (Contact: 9858411446, Email: roshaanara@gmail.com).`
-    : omcaAsk
-      ? `USER ASKED ABOUT OMCA / OFFICE MANAGEMENT FACULTY OR HOD:
+      : omcaAsk
+        ? `USER ASKED ABOUT OMCA / OFFICE MANAGEMENT FACULTY OR HOD:
 - Answer with Shabina Nazir as Head of Department (Contact: +91 88250 60365, Email: shabinabasu@gmail.com).`
-      : textileAsk
-        ? `USER ASKED ABOUT TEXTILE TECHNOLOGY FACULTY OR HOD:
-- Answer with Harish Chander as Head of Department (Contact: +91 7006446534, Email: harishch@outlook.com).`
-        : garmentAsk
-          ? `USER ASKED ABOUT GARMENT TECHNOLOGY FACULTY OR HOD:
+        : textileAsk
+          ? `USER ASKED ABOUT TEXTILE TECHNOLOGY FACULTY OR HOD:
+- Answer with Fozia Yusuf Mir as Head of Department (Contact: +91 7006446534, Email: harishch@outlook.com).`
+          : garmentAsk
+            ? `USER ASKED ABOUT GARMENT TECHNOLOGY FACULTY OR HOD:
 - Answer with Fozia Yusuf Mir as Head of Department (Contact: +91 96979 71503, Email: foziyayusufmir974@gmail.com).`
-          : tourismAsk
-            ? `USER ASKED ABOUT TRAVEL & TOURISM FACULTY OR HOD:
+            : tourismAsk
+              ? `USER ASKED ABOUT TRAVEL & TOURISM FACULTY OR HOD:
 - Answer with Ms. Ruksana Bashir as Head of Department (Contact: +91 9419201594).`
-            : foodTechAsk
-              ? `USER ASKED ABOUT FOOD TECHNOLOGY FACULTY OR HOD:
+              : foodTechAsk
+                ? `USER ASKED ABOUT FOOD TECHNOLOGY FACULTY OR HOD:
 - Answer with Dr. Anjum Riyaz as Head of Department (Contact: +91 6005734357, Email: syedanjum.0599@gmail.com).`
-              : `If asked for an HOD/faculty name not listed above: say that name is not on official public lists yet, give Principal + any related verified contact, and offer [Faculty & Staff](/faculty) and [Contact](/contact).`
-}`;
+                : `If asked for an HOD/faculty name not listed above: say that name is not on official public lists yet, give Principal + any related verified contact, and offer [Faculty & Staff](/faculty) and [Contact](/contact).`
+    }`;
 }

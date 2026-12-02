@@ -94,7 +94,7 @@ function Contact() {
                 {errors["message"] && <p className="mt-1.5 text-xs text-destructive">{errors["message"]}</p>}
               </div>
             </div>
-            <Button type="submit" className="mt-7 min-h-11 w-full rounded-lg px-7 sm:w-auto">Submit enquiry</Button>
+            <Button type="submit" className="mt-7 w-full sm:w-auto">Submit enquiry</Button>
           </form>
 
           <aside className="min-w-0 space-y-6">

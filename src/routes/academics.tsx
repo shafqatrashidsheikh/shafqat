@@ -144,11 +144,7 @@ function Academics() {
                   role="tab"
                   aria-selected={filter === f}
                   onClick={() => setFilter(f)}
-                  className={`min-h-11 whitespace-nowrap rounded-lg border px-3 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 sm:px-4 lg:px-5 ${
-                    filter === f
-                      ? "border-brand bg-brand text-primary-foreground"
-                      : "border-border bg-surface-white text-navy hover:-translate-y-px hover:bg-light-blue"
-                  }`}
+                  className={`btn-tab sm:px-4 lg:px-5 ${filter === f ? "btn-tab-active" : ""}`}
                 >
                   {f}
                 </button>

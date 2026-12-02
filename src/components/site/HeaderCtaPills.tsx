@@ -519,7 +519,7 @@ export function HeaderCtaMobileGroups({
                           {...(hash ? { hash } : {})}
                           onClick={onNavigate}
                           className={cn(
-                            "flex min-h-10 items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors",
+                            "flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs leading-snug transition-colors",
                             isItemActive
                               ? "bg-light-blue font-bold text-brand"
                               : item.primary
@@ -527,7 +527,7 @@ export function HeaderCtaMobileGroups({
                                 : "font-medium text-navy/90 hover:bg-light-blue/60 hover:text-brand",
                           )}
                         >
-                          <span className="truncate">{item.label}</span>
+                          <span>{item.label}</span>
                           {item.primary && !isItemActive && (
                             <span className="text-[10px] text-muted-foreground">↗</span>
                           )}

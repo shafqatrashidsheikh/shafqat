@@ -6,11 +6,11 @@
  */
 
 import hodComputerEngineering from "@/assets/faculty/hod-computer-engineering.jpg";
+import hodElectronicsCommunication from "@/assets/faculty/hod-electronics-communication.jpg";
 import hodOmca from "@/assets/faculty/hod-omca.jpg";
-import hodTextile from "@/assets/faculty/hod-textile-technology.jpg";
-import hodGarment from "@/assets/faculty/hod-garment-technology.jpg";
+import hodGtTt from "@/assets/faculty/hod-gt-tt.jpg";
 import hodFoodTech from "@/assets/faculty/hod-food-technology.jpg";
-import hodTravelTourism from "@/assets/faculty/hod-travel-tourism.jpg";
+import hodTravelTourism from "@/assets/faculty/hod-travel-tourism-office.jpg";
 
 export interface DepartmentHod {
   name: string;
@@ -41,6 +41,7 @@ export interface NonTeachingStaffMember {
 
 export type TableSchemaType =
   | "cse"
+  | "ece"
   | "omca"
   | "textile"
   | "garment"
@@ -73,14 +74,6 @@ export const COMPUTER_ENGINEERING_FACULTY_STAFF: DepartmentFacultyStaff = {
   faculty: [
     {
       sNo: 1,
-      name: "Er. Roshan Ara",
-      experience: "7+ Years",
-      designation: "Demonstrator",
-      specialization:
-        "Operating System, Python Programming, C Programming, C++, Java, Computer Networks, Computer Architecture, Digital Electronics, Software Project Management",
-    },
-    {
-      sNo: 2,
       name: "Er. Shabnum Mohi Ud Din",
       experience: "7+ Years",
       designation: "Demonstrator",
@@ -88,14 +81,14 @@ export const COMPUTER_ENGINEERING_FACULTY_STAFF: DepartmentFacultyStaff = {
         "Computer Networks, IMTC, Web Programming, IT Tools, C Programming, Multimedia, COA",
     },
     {
-      sNo: 3,
+      sNo: 2,
       name: "Er. Mariya Qureshi",
       experience: "16+ Years",
       designation: "Lecturer",
       specialization: "Software Engineering, C Programming, ADBMS",
     },
     {
-      sNo: 4,
+      sNo: 3,
       name: "Er. Suhail Ahmad Nehvi",
       experience: "16+ Years",
       designation: "Lecturer",
@@ -103,7 +96,7 @@ export const COMPUTER_ENGINEERING_FACULTY_STAFF: DepartmentFacultyStaff = {
         "IT Tools, C Programming, Multimedia Applications, Computer Networks, IoT, DTP",
     },
     {
-      sNo: 5,
+      sNo: 4,
       name: "Er. Uzma Yasin",
       experience: "13+ Years",
       designation: "Lecturer",
@@ -111,7 +104,7 @@ export const COMPUTER_ENGINEERING_FACULTY_STAFF: DepartmentFacultyStaff = {
         "C Programming, Artificial Intelligence, C++, IOT, Data Structure",
     },
     {
-      sNo: 6,
+      sNo: 5,
       name: "Er. Mudasir Nazir Mattoo",
       experience: "16+ Years",
       designation: "Lecturer",
@@ -119,14 +112,14 @@ export const COMPUTER_ENGINEERING_FACULTY_STAFF: DepartmentFacultyStaff = {
         "Computer Networks, Web Programming, IT Tools, C Programming",
     },
     {
-      sNo: 7,
+      sNo: 6,
       name: "Er. Mahina Majid",
       experience: "13+ Years",
       designation: "Lecturer",
       specialization: "Software Engineering, ADBMS, OS, Java, .NET",
     },
     {
-      sNo: 8,
+      sNo: 7,
       name: "Er. Nowsheen Majid",
       experience: "13+ Years",
       designation: "Lecturer",
@@ -161,14 +154,6 @@ export const OMCA_FACULTY_STAFF: DepartmentFacultyStaff = {
   faculty: [
     {
       sNo: 1,
-      name: "Shabina Nazir Shah",
-      designation: "HOD",
-      qualification: "Diploma in Secretarial Practices, Graduation",
-      specialization: "Stenography, Management",
-      experience: "22+ Years",
-    },
-    {
-      sNo: 2,
       name: "Ms. Raziya Majeed",
       designation: "Lecturer",
       qualification: "Diploma in Secretarial Practices, CIC, MA Economics",
@@ -176,7 +161,7 @@ export const OMCA_FACULTY_STAFF: DepartmentFacultyStaff = {
       experience: "26+ Years",
     },
     {
-      sNo: 3,
+      sNo: 2,
       name: "Ms. Masrat Farooq",
       designation: "Lecturer II",
       qualification: "Diploma in Modern Office Practices, B.A",
@@ -184,7 +169,7 @@ export const OMCA_FACULTY_STAFF: DepartmentFacultyStaff = {
       experience: "19+ Years",
     },
     {
-      sNo: 4,
+      sNo: 3,
       name: "Ms. Suriya Rizwi",
       designation: "Lecturer",
       qualification: "Diploma in OMCA",
@@ -192,7 +177,7 @@ export const OMCA_FACULTY_STAFF: DepartmentFacultyStaff = {
       experience: "12+ Years",
     },
     {
-      sNo: 5,
+      sNo: 4,
       name: "Ms. Suriya Sidiq",
       designation: "Lecturer",
       qualification: "Diploma in OMCA, M.A",
@@ -208,11 +193,11 @@ export const TEXTILE_FACULTY_STAFF: DepartmentFacultyStaff = {
   departmentName: "Textile Technology",
   tableSchema: "textile",
   hod: {
-    name: "Harish Chander",
+    name: "Fozia Yusuf Mir",
     designation: "Head of Department",
     contact: "+91 7006446534",
     email: "harishch@outlook.com",
-    profileImage: hodTextile,
+    profileImage: hodGtTt,
     message:
       "Welcome to the Department of Textile Technology at Government Polytechnic for Women, Srinagar. Textile engineering blends scientific principles with artistic craftsmanship. Our curriculum provides rigorous training in yarn manufacturing, weaving mechanisms, fabric structure, testing, and modern textile processing. We are dedicated to grooming skilled women technocrats ready for dynamic careers in composite mills, testing laboratories, design studios, and industrial leadership.",
   },
@@ -251,21 +236,13 @@ export const GARMENT_FACULTY_STAFF: DepartmentFacultyStaff = {
     designation: "Head of Department",
     contact: "+91 96979 71503",
     email: "foziyayusufmir974@gmail.com",
-    profileImage: hodGarment,
+    profileImage: hodGtTt,
     message:
       "Welcome to the Department of Garment Technology at Government Polytechnic for Women, Srinagar. In the fast-evolving apparel and fashion industry, our department emphasizes technical precision, basic pattern making, fashion illustration, computer-aided design (CAD), and garment production technology. We nurture creative flair alongside practical engineering skills so our graduates emerge as confident designers, production managers, and successful entrepreneurs.",
   },
   faculty: [
     {
       sNo: 1,
-      name: "Fozia Yousuf Mir",
-      qualification: "Diploma in GT, PG Sociology",
-      designation: "HOD",
-      specialization: "Fashion Illustration and Basic Design",
-      experience: "20+ Years",
-    },
-    {
-      sNo: 2,
       name: "Neha Kumari",
       qualification: "MSc Textile and Apparel Science",
       designation: "Lecturer II",
@@ -273,7 +250,7 @@ export const GARMENT_FACULTY_STAFF: DepartmentFacultyStaff = {
       experience: "1+ Years",
     },
     {
-      sNo: 3,
+      sNo: 2,
       name: "Sameer Ayoub Parry",
       qualification: "B.Tech in Handloom and Textile Technology",
       designation: "Lecturer II",
@@ -281,7 +258,7 @@ export const GARMENT_FACULTY_STAFF: DepartmentFacultyStaff = {
       experience: "1+ Years",
     },
     {
-      sNo: 4,
+      sNo: 3,
       name: "Sabeena Masoodi",
       qualification: "Diploma in GT, BA",
       designation: "Lecturer",
@@ -289,7 +266,7 @@ export const GARMENT_FACULTY_STAFF: DepartmentFacultyStaff = {
       experience: "21+ Years",
     },
     {
-      sNo: 5,
+      sNo: 4,
       name: "Ameera",
       qualification: "Diploma in Garment Technology, PG Sociology",
       designation: "Lecturer",
@@ -359,40 +336,109 @@ export const FOOD_TECH_FACULTY_STAFF: DepartmentFacultyStaff = {
   faculty: [
     {
       sNo: 1,
-      name: "Dr. Anjum Riyaz",
-      designation: "Lecturer II",
-      qualification: "Ph.D",
-      experience: "2+ Years",
-    },
-    {
-      sNo: 2,
       name: "Dr. Shaziya Manzoor",
       designation: "Lecturer II",
       qualification: "Ph.D",
       experience: "2+ Years",
     },
     {
-      sNo: 3,
+      sNo: 2,
       name: "Tasleema Qadir",
       designation: "Lecturer",
       qualification: "3 Years Diploma in Food Technology, M.Sc",
       experience: "18+ Years",
     },
     {
-      sNo: 4,
+      sNo: 3,
       name: "Syed Suhila Nazir",
       designation: "Lecturer",
       qualification: "M.Tech",
       experience: "11+ Years",
     },
     {
-      sNo: 5,
+      sNo: 4,
       name: "Benish Yasin",
       designation: "Lecturer",
       qualification: "3 Years Diploma in Food Technology, MA",
       experience: "18+ Years",
     },
   ],
+};
+
+/** Official Electronics & Communication Engineering Faculty & Staff Data */
+export const ELECTRONICS_COMMUNICATION_FACULTY_STAFF: DepartmentFacultyStaff = {
+  departmentSlug: "electronics-communication-engineering",
+  departmentName: "Electronics & Communication Engineering",
+  tableSchema: "ece",
+  hod: {
+    name: "Farooq Ahmad Tantray",
+    designation: "Head of Department",
+    contact: "(+91) 7006531848",
+    email: "farooqnit02@gmail.com",
+    profileImage: hodElectronicsCommunication,
+    message:
+      "Welcome to the Department of Electronics & Communication Engineering at Government Polytechnic for Women, Srinagar. Our programme is dedicated to providing high-quality technical education, combining strong theoretical foundations with comprehensive laboratory instruction in electronic circuits, digital communication systems, microcontrollers, and modern testing instrumentation.",
+  },
+  faculty: [
+    {
+      sNo: 1,
+      name: "Farruq Ahmad",
+      experience: "18 Years",
+      designation: "Lecturer-I",
+      specialization: "M.Tech (E&C)",
+    },
+    {
+      sNo: 2,
+      name: "Irfan Ahmad",
+      experience: "9 Years",
+      designation: "Demonstrator",
+      specialization: "B.Tech (E&C)",
+    },
+    {
+      sNo: 3,
+      name: "Abdul Qayyum",
+      experience: "9 Years",
+      designation: "Demonstrator",
+      specialization: "M.Tech (E&C)",
+    },
+    {
+      sNo: 4,
+      name: "Abid Hussain",
+      experience: "10 Years",
+      designation: "Junior Workshop Instructor",
+      specialization: "Diploma in E&C + Graduate + ITI",
+    },
+    {
+      sNo: 5,
+      name: "Jan Mohd",
+      experience: "13 Years",
+      designation: "AA Lecturer",
+      specialization: "B.Tech (E&C)",
+    },
+    {
+      sNo: 6,
+      name: "Rafiq Ahmad",
+      experience: "18 Years",
+      designation: "AA Lecturer",
+      specialization: "B.Tech (Mechanical Engineering)",
+    },
+  ],
+};
+
+/** Official Medical Lab Technology Faculty & Staff Data */
+export const MEDICAL_LAB_FACULTY_STAFF: DepartmentFacultyStaff = {
+  departmentSlug: "medical-lab-technology",
+  departmentName: "Medical Lab Technology",
+  tableSchema: "food-tech",
+  hod: {
+    name: "Sheikh Sajad Ahmad",
+    designation: "Head of Department",
+    contact: "(+91) 7006805656",
+    email: "sajad68kmr@gmail.com",
+    message:
+      "Welcome to the Department of Medical Lab Technology at Government Polytechnic for Women, Srinagar. We are committed to delivering rigorous vocational and clinical laboratory training, covering diagnostic microbiology, clinical pathology, biochemistry, hematology, and modern healthcare laboratory safety protocols.",
+  },
+  faculty: [],
 };
 
 const DEPARTMENT_FACULTY_REGISTRY: Record<string, DepartmentFacultyStaff> = {
@@ -404,6 +450,11 @@ const DEPARTMENT_FACULTY_REGISTRY: Record<string, DepartmentFacultyStaff> = {
   "travel-tourism": TRAVEL_TOURISM_FACULTY_STAFF,
   "travel-and-tourism": TRAVEL_TOURISM_FACULTY_STAFF,
   "food-technology": FOOD_TECH_FACULTY_STAFF,
+  "electronics-communication-engineering": ELECTRONICS_COMMUNICATION_FACULTY_STAFF,
+  "electronics-and-communication-engineering": ELECTRONICS_COMMUNICATION_FACULTY_STAFF,
+  "electronics-communication": ELECTRONICS_COMMUNICATION_FACULTY_STAFF,
+  "medical-lab-technology": MEDICAL_LAB_FACULTY_STAFF,
+  "medical-laboratory-technology": MEDICAL_LAB_FACULTY_STAFF,
 };
 
 /**
