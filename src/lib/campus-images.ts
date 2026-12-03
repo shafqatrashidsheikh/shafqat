@@ -10,11 +10,16 @@ import campusSummer from "@/assets/campus/campus-summer.png";
 import campusSkillSignage from "@/assets/campus/campus-skill-signage.jpg";
 import campusWinterGate from "@/assets/campus/campus-winter-gate.jpg";
 import computerLab from "@/assets/campus/computer-lab.jpg";
+import computerLab2 from "@/assets/campus/computer-lab-2.jpg";
 import electricalLab from "@/assets/campus/electrical-lab.jpg";
+import electronicsHardwareLab from "@/assets/campus/electronics-hardware-lab.jpg";
 import electronicsLabStudents from "@/assets/campus/electronics-lab-students.jpg";
 import computerLabStudents from "@/assets/campus/computer-lab-students.jpg";
 import smartClassroomStudents from "@/assets/campus/smart-classroom-students.jpg";
 import microscopeLab from "@/assets/campus/microscope-lab.jpg";
+import foodProcessingLab from "@/assets/campus/food-processing-lab.jpg";
+import garmentWorkshopLab from "@/assets/campus/garment-workshop-lab.jpg";
+import textileWorkshopLab from "@/assets/campus/textile-workshop-lab.jpg";
 import placementCareerGuidance from "@/assets/campus/placement-career-guidance.jpg";
 import admissionsDesk from "@/assets/campus/admissions-desk.jpg";
 import libraryStudyTable from "@/assets/campus/library-study-table.jpg";
@@ -31,11 +36,16 @@ export const CAMPUS_IMAGES = {
   skillSignage: campusSkillSignage,
   winterGate: campusWinterGate,
   computerLab,
+  computerLab2,
   electricalLab,
+  electronicsHardwareLab,
   electronicsLabStudents,
   computerLabStudents,
   smartClassroomStudents,
   microscopeLab,
+  foodProcessingLab,
+  garmentWorkshopLab,
+  textileWorkshopLab,
   placementCareerGuidance,
   admissionsDesk,
   libraryStudyTable,

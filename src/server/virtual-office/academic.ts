@@ -22,6 +22,23 @@ export async function resolveDepartmentByQuery(
   return match ?? null;
 }
 
+export async function resolveDepartment(
+  ctx: VoContext,
+  input: { departmentId?: string | undefined; departmentQuery?: string | undefined },
+): Promise<ResolvedDepartment | null> {
+  if (input.departmentId) {
+    const { data, error } = await ctx.admin
+      .from("departments")
+      .select("id, name, slug")
+      .eq("id", input.departmentId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (error) throw error;
+    return data ?? null;
+  }
+  return resolveDepartmentByQuery(ctx, input.departmentQuery);
+}
+
 export async function ensureSubject(
   ctx: VoContext,
   input: { departmentId: string; semester: number; name: string; code?: string },
@@ -123,15 +140,20 @@ async function mapRollsToStudents(
 }
 
 export async function uploadAttendance(ctx: VoContext, input: {
-  departmentQuery: string;
+  departmentId?: string;
+  departmentQuery?: string;
   semester: number;
   subjectName: string;
   sessionDate: string;
   dataBlock: string;
 }) {
-  const dept = await resolveDepartmentByQuery(ctx, input.departmentQuery);
+  const dept = await resolveDepartment(ctx, input);
   if (!dept) {
-    return { ok: false as const, needsClarification: true, message: `Department not found for “${input.departmentQuery}”.` };
+    return {
+      ok: false as const,
+      needsClarification: true,
+      message: `Department not found${input.departmentQuery ? ` for “${input.departmentQuery}”` : ""}.`,
+    };
   }
   assertDepartmentScope(ctx, dept.id);
 
@@ -223,16 +245,21 @@ export async function uploadAttendance(ctx: VoContext, input: {
 }
 
 export async function uploadMarks(ctx: VoContext, input: {
-  departmentQuery: string;
+  departmentId?: string;
+  departmentQuery?: string;
   semester: number;
   subjectName: string;
   examType: "internal" | "external" | "practical" | "assignment" | "other";
   maxMarks: number;
   dataBlock: string;
 }) {
-  const dept = await resolveDepartmentByQuery(ctx, input.departmentQuery);
+  const dept = await resolveDepartment(ctx, input);
   if (!dept) {
-    return { ok: false as const, needsClarification: true, message: `Department not found for “${input.departmentQuery}”.` };
+    return {
+      ok: false as const,
+      needsClarification: true,
+      message: `Department not found${input.departmentQuery ? ` for “${input.departmentQuery}”` : ""}.`,
+    };
   }
   assertDepartmentScope(ctx, dept.id);
 

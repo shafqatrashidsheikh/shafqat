@@ -16,6 +16,7 @@ import {
 import {
   computeAttendanceSummary,
   computeMarksSummary,
+  resolveDepartment,
   resolveDepartmentByQuery,
   uploadAttendance,
   uploadMarks,
@@ -155,18 +156,24 @@ export const voRejectStudent = createServerFn({ method: "POST" })
 
 export const voUploadAttendance = createServerFn({ method: "POST" })
   .validator(
-    tokenSchema.extend({
-      departmentQuery: z.string().min(2),
-      semester: z.number().int().min(1).max(6),
-      subjectName: z.string().min(2),
-      sessionDate: z.string().optional(),
-      dataBlock: z.string().min(3),
-    }),
+    tokenSchema
+      .extend({
+        departmentId: z.string().uuid().optional(),
+        departmentQuery: z.string().min(2).optional(),
+        semester: z.number().int().min(1).max(6),
+        subjectName: z.string().min(2),
+        sessionDate: z.string().optional(),
+        dataBlock: z.string().min(3),
+      })
+      .refine((v) => Boolean(v.departmentId || v.departmentQuery), {
+        message: "Select a department",
+      }),
   )
   .handler(async ({ data }) => {
     const ctx = await requireVirtualOfficeUser(data.accessToken);
     return uploadAttendance(ctx, {
-      departmentQuery: data.departmentQuery,
+      ...(data.departmentId ? { departmentId: data.departmentId } : {}),
+      ...(data.departmentQuery ? { departmentQuery: data.departmentQuery } : {}),
       semester: data.semester,
       subjectName: data.subjectName,
       sessionDate: data.sessionDate ?? new Date().toISOString().slice(0, 10),
@@ -176,21 +183,27 @@ export const voUploadAttendance = createServerFn({ method: "POST" })
 
 export const voUploadMarks = createServerFn({ method: "POST" })
   .validator(
-    tokenSchema.extend({
-      departmentQuery: z.string().min(2),
-      semester: z.number().int().min(1).max(6),
-      subjectName: z.string().min(2),
-      examType: z
-        .enum(["internal", "external", "practical", "assignment", "other"])
-        .default("internal"),
-      maxMarks: z.number().positive().default(100),
-      dataBlock: z.string().min(3),
-    }),
+    tokenSchema
+      .extend({
+        departmentId: z.string().uuid().optional(),
+        departmentQuery: z.string().min(2).optional(),
+        semester: z.number().int().min(1).max(6),
+        subjectName: z.string().min(2),
+        examType: z
+          .enum(["internal", "external", "practical", "assignment", "other"])
+          .default("internal"),
+        maxMarks: z.number().positive().default(100),
+        dataBlock: z.string().min(3),
+      })
+      .refine((v) => Boolean(v.departmentId || v.departmentQuery), {
+        message: "Select a department",
+      }),
   )
   .handler(async ({ data }) => {
     const ctx = await requireVirtualOfficeUser(data.accessToken);
     return uploadMarks(ctx, {
-      departmentQuery: data.departmentQuery,
+      ...(data.departmentId ? { departmentId: data.departmentId } : {}),
+      ...(data.departmentQuery ? { departmentQuery: data.departmentQuery } : {}),
       semester: data.semester,
       subjectName: data.subjectName,
       examType: data.examType,
@@ -201,16 +214,21 @@ export const voUploadMarks = createServerFn({ method: "POST" })
 
 export const voAttendanceSummary = createServerFn({ method: "GET" })
   .validator(
-    tokenSchema.extend({
-      departmentQuery: z.string().min(2),
-      semester: z.number().int().min(1).max(6),
-      subjectName: z.string().optional(),
-    }),
+    tokenSchema
+      .extend({
+        departmentId: z.string().uuid().optional(),
+        departmentQuery: z.string().min(2).optional(),
+        semester: z.number().int().min(1).max(6),
+        subjectName: z.string().optional(),
+      })
+      .refine((v) => Boolean(v.departmentId || v.departmentQuery), {
+        message: "Select a department",
+      }),
   )
   .handler(async ({ data }) => {
     const ctx = await requireVirtualOfficeUser(data.accessToken);
-    const dept = await resolveDepartmentByQuery(ctx, data.departmentQuery);
-    if (!dept) throw new Error(`Department not found: ${data.departmentQuery}`);
+    const dept = await resolveDepartment(ctx, data);
+    if (!dept) throw new Error(`Department not found${data.departmentQuery ? `: ${data.departmentQuery}` : ""}`);
     let subjectId: string | undefined;
     if (data.subjectName) {
       const { data: sub } = await ctx.admin
@@ -231,17 +249,22 @@ export const voAttendanceSummary = createServerFn({ method: "GET" })
 
 export const voMarksSummary = createServerFn({ method: "GET" })
   .validator(
-    tokenSchema.extend({
-      departmentQuery: z.string().min(2),
-      semester: z.number().int().min(1).max(6),
-      subjectName: z.string().optional(),
-      examType: z.string().optional(),
-    }),
+    tokenSchema
+      .extend({
+        departmentId: z.string().uuid().optional(),
+        departmentQuery: z.string().min(2).optional(),
+        semester: z.number().int().min(1).max(6),
+        subjectName: z.string().optional(),
+        examType: z.string().optional(),
+      })
+      .refine((v) => Boolean(v.departmentId || v.departmentQuery), {
+        message: "Select a department",
+      }),
   )
   .handler(async ({ data }) => {
     const ctx = await requireVirtualOfficeUser(data.accessToken);
-    const dept = await resolveDepartmentByQuery(ctx, data.departmentQuery);
-    if (!dept) throw new Error(`Department not found: ${data.departmentQuery}`);
+    const dept = await resolveDepartment(ctx, data);
+    if (!dept) throw new Error(`Department not found${data.departmentQuery ? `: ${data.departmentQuery}` : ""}`);
     let subjectId: string | undefined;
     if (data.subjectName) {
       const { data: sub } = await ctx.admin
@@ -294,6 +317,7 @@ export const voPrepareNotification = createServerFn({ method: "POST" })
     tokenSchema.extend({
       subject: z.string().min(3),
       body: z.string().min(3),
+      departmentId: z.string().uuid().optional(),
       departmentQuery: z.string().optional(),
       semester: z.number().int().min(1).max(6).optional(),
     }),
@@ -303,6 +327,7 @@ export const voPrepareNotification = createServerFn({ method: "POST" })
     return prepareNotification(ctx, {
       subject: data.subject,
       body: data.body,
+      ...(data.departmentId ? { departmentId: data.departmentId } : {}),
       ...(data.departmentQuery ? { departmentQuery: data.departmentQuery } : {}),
       ...(data.semester != null ? { semester: data.semester } : {}),
     });

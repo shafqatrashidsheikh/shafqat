@@ -1,30 +1,38 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DepartmentDetailContent } from "@/components/site/DepartmentDetailContent";
 import { getDepartmentBySlug } from "@/lib/departments-data";
-import { fetchDepartmentBySlug } from "@/server/cda/site-extended";
+import {
+  fetchDepartmentBySlug,
+  fetchDepartmentGalleryBySlug,
+} from "@/server/cda/site-extended";
 
 export const Route = createFileRoute("/academics_/departments/$slug")({
   loader: async ({ params }) => {
     // Official programme content is maintained in GPW_DEPARTMENTS (static source of truth).
-    // CMS may supply media overlays when available.
+    // CMS may supply media overlays and gallery photos when available.
     const staticDepartment = getDepartmentBySlug(params.slug);
     let fromDb = null;
+    let gallery = [];
     try {
-      fromDb = await fetchDepartmentBySlug({ data: { slug: params.slug } });
+      const [dbDept, dbGallery] = await Promise.all([
+        fetchDepartmentBySlug({ data: { slug: params.slug } }).catch(() => null),
+        fetchDepartmentGalleryBySlug({ data: { slug: params.slug } }).catch(() => []),
+      ]);
+      fromDb = dbDept;
+      gallery = dbGallery ?? [];
     } catch {
       fromDb = null;
+      gallery = [];
     }
 
     if (!staticDepartment && !fromDb) throw notFound();
 
-    if (staticDepartment) {
-      return {
-        ...staticDepartment,
-        ...(fromDb?.image ? { image: fromDb.image } : {}),
-      };
-    }
-
-    return fromDb!;
+    const baseDept = staticDepartment ?? fromDb!;
+    return {
+      ...baseDept,
+      ...(fromDb?.image ? { image: fromDb.image } : {}),
+      gallery,
+    };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -64,5 +72,10 @@ export const Route = createFileRoute("/academics_/departments/$slug")({
 
 function DepartmentPage() {
   const department = Route.useLoaderData();
-  return <DepartmentDetailContent department={department} />;
+  return (
+    <DepartmentDetailContent
+      department={department}
+      gallery={department.gallery}
+    />
+  );
 }

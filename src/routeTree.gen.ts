@@ -29,6 +29,7 @@ import { Route as PrincipalMessageRouteImport } from './routes/principal-message
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RtiRouteImport } from './routes/rti'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SiteDirectoryRouteImport } from './routes/site-directory'
 import { Route as StudentWelfareRouteImport } from './routes/student-welfare'
 import { Route as VirtualOfficeRouteImport } from './routes/virtual-office'
 import { Route as WebsitePolicyRouteImport } from './routes/website-policy'
@@ -148,6 +149,11 @@ const RtiRoute = RtiRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteDirectoryRoute = SiteDirectoryRouteImport.update({
+  id: '/site-directory',
+  path: '/site-directory',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentWelfareRoute = StudentWelfareRouteImport.update({
@@ -274,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rti': typeof RtiRoute
   '/signup': typeof SignupRoute
+  '/site-directory': typeof SiteDirectoryRoute
   '/student-welfare': typeof StudentWelfareRoute
   '/virtual-office': typeof VirtualOfficeRoute
   '/website-policy': typeof WebsitePolicyRoute
@@ -316,6 +323,7 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rti': typeof RtiRoute
   '/signup': typeof SignupRoute
+  '/site-directory': typeof SiteDirectoryRoute
   '/student-welfare': typeof StudentWelfareRoute
   '/virtual-office': typeof VirtualOfficeRoute
   '/website-policy': typeof WebsitePolicyRoute
@@ -359,6 +367,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/rti': typeof RtiRoute
   '/signup': typeof SignupRoute
+  '/site-directory': typeof SiteDirectoryRoute
   '/student-welfare': typeof StudentWelfareRoute
   '/virtual-office': typeof VirtualOfficeRoute
   '/website-policy': typeof WebsitePolicyRoute
@@ -403,6 +412,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/rti'
     | '/signup'
+    | '/site-directory'
     | '/student-welfare'
     | '/virtual-office'
     | '/website-policy'
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/rti'
     | '/signup'
+    | '/site-directory'
     | '/student-welfare'
     | '/virtual-office'
     | '/website-policy'
@@ -487,6 +498,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/rti'
     | '/signup'
+    | '/site-directory'
     | '/student-welfare'
     | '/virtual-office'
     | '/website-policy'
@@ -530,6 +542,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RtiRoute: typeof RtiRoute
   SignupRoute: typeof SignupRoute
+  SiteDirectoryRoute: typeof SiteDirectoryRoute
   StudentWelfareRoute: typeof StudentWelfareRoute
   VirtualOfficeRoute: typeof VirtualOfficeRoute
   WebsitePolicyRoute: typeof WebsitePolicyRoute
@@ -692,6 +705,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site-directory': {
+      id: '/site-directory'
+      path: '/site-directory'
+      fullPath: '/site-directory'
+      preLoaderRoute: typeof SiteDirectoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/student-welfare': {
@@ -858,6 +878,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RtiRoute: RtiRoute,
   SignupRoute: SignupRoute,
+  SiteDirectoryRoute: SiteDirectoryRoute,
   StudentWelfareRoute: StudentWelfareRoute,
   VirtualOfficeRoute: VirtualOfficeRoute,
   WebsitePolicyRoute: WebsitePolicyRoute,

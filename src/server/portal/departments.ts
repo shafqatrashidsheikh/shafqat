@@ -40,16 +40,25 @@ export async function ensurePortalDepartmentsSeeded() {
 
 /** Official active departments for portal dropdowns (id, name, slug). */
 export async function listOfficialPortalDepartments() {
-  await ensurePortalDepartmentsSeeded();
+  try {
+    await ensurePortalDepartmentsSeeded();
 
-  const admin = getSupabaseAdmin();
-  const { data: rows, error } = await admin
-    .from("departments")
-    .select("id, name, slug")
-    .eq("is_active", true)
-    .in("slug", OFFICIAL_DEPARTMENT_SLUGS)
-    .order("sort_order");
+    const admin = getSupabaseAdmin();
+    const { data: rows, error } = await admin
+      .from("departments")
+      .select("id, name, slug")
+      .eq("is_active", true)
+      .in("slug", OFFICIAL_DEPARTMENT_SLUGS)
+      .order("sort_order");
 
-  if (error) throw error;
-  return rows ?? [];
+    if (!error && rows && rows.length > 0) return rows;
+  } catch {
+    // Fall back to GPW_PORTAL_DEPARTMENTS
+  }
+
+  return GPW_PORTAL_DEPARTMENTS.map((d) => ({
+    id: d.slug,
+    name: d.name,
+    slug: d.slug,
+  }));
 }

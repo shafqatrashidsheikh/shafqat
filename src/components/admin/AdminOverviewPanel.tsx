@@ -23,7 +23,6 @@ const STAT_ITEMS: { key: keyof AdminOverviewCounts; label: string }[] = [
   { key: "media", label: "Media library" },
   { key: "exploreCards", label: "Explore cards" },
   { key: "pageSections", label: "Page sections" },
-  { key: "admissionsSteps", label: "Admission steps" },
 ];
 
 export function AdminOverviewPanel({

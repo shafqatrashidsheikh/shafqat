@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { Check, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 /** Stat tile used on portal / CMS overview grids */
@@ -91,6 +98,12 @@ export function PortalActionTabs({
     active?: boolean;
     onClick?: () => void;
     href?: string;
+    dropdownItems?: {
+      key: string;
+      label: string;
+      active?: boolean;
+      onClick: () => void;
+    }[];
   }[];
 }) {
   return (
@@ -102,6 +115,38 @@ export function PortalActionTabs({
             ? "border-transparent bg-brand text-white hover:bg-brand/90"
             : "border-border bg-surface-white text-navy hover:bg-light-blue",
         );
+
+        if (item.dropdownItems && item.dropdownItems.length > 0) {
+          return (
+            <DropdownMenu key={item.key}>
+              <DropdownMenuTrigger
+                className={cn(
+                  className,
+                  "gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                )}
+                onClick={item.onClick}
+              >
+                <span>{item.label}</span>
+                <ChevronDown className="size-4 shrink-0 opacity-70" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="min-w-[240px] max-h-80 overflow-y-auto">
+                {item.dropdownItems.map((sub) => (
+                  <DropdownMenuItem
+                    key={sub.key}
+                    onClick={sub.onClick}
+                    className={cn(
+                      "cursor-pointer py-2 px-3 text-sm font-medium flex items-center justify-between",
+                      sub.active && "bg-accent font-semibold text-accent-foreground",
+                    )}
+                  >
+                    <span>{sub.label}</span>
+                    {sub.active && <Check className="size-4 ml-2 text-brand" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          );
+        }
 
         if (item.href) {
           return (

@@ -3,10 +3,7 @@ import { Menu } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import {
-  HeaderCtaMobileGroups,
-  HeaderCtaPills,
-} from "@/components/site/HeaderCtaPills";
+import { HeaderCtaMobileGroups, HeaderCtaPills } from "@/components/site/HeaderCtaPills";
 import { HeaderAuthButtons } from "@/components/site/HeaderAuthButtons";
 import { INSTITUTE, type HeaderCtaPill } from "@/lib/site-data";
 import type { InstituteSettings } from "@/lib/supabase/types";
@@ -38,8 +35,8 @@ export function Header({ institute: _institute = INSTITUTE, headerNav }: HeaderP
     <header className="site-header sticky top-0 z-[60] w-full min-w-0 overflow-x-clip bg-background px-3 pt-2 sm:px-4 sm:pt-2.5 lg:px-5 xl:overflow-visible">
       <div
         className={cn(
-          "flex w-full min-w-0 items-center gap-2.5 overflow-x-clip rounded-2xl border border-border bg-surface-white px-2.5 shadow-soft transition-[box-shadow,padding] duration-300 sm:gap-4 sm:px-4 lg:gap-5 lg:px-5 xl:overflow-visible xl:px-6",
-          "py-2 sm:py-2.5 xl:py-3",
+          "flex w-full min-w-0 items-center gap-2.5 overflow-x-clip rounded-2xl border border-border bg-surface-white px-2.5 shadow-soft transition-[box-shadow,padding] duration-300 sm:gap-4 sm:px-4 lg:gap-5 lg:px-5 xl:overflow-visible xl:px-5 2xl:px-6",
+          "py-2 sm:py-2.5 xl:py-2.5 2xl:py-3",
           scrolled && "shadow-raised",
         )}
       >
@@ -72,7 +69,7 @@ export function Header({ institute: _institute = INSTITUTE, headerNav }: HeaderP
           </Link>
 
           <Link to="/" className="header-brand-copy min-w-0 py-0.5">
-            <span className="font-brand block min-w-0 text-[clamp(0.95rem,0.55vw+0.82rem,1.35rem)] leading-tight font-extrabold tracking-tight text-balance text-navy xl:whitespace-nowrap xl:text-[1.28rem] 2xl:text-[1.4rem]">
+            <span className="font-brand block min-w-0 text-[clamp(0.95rem,0.55vw+0.82rem,1.35rem)] leading-tight font-extrabold tracking-tight text-balance text-navy xl:whitespace-nowrap xl:text-[1.18rem] 2xl:text-[1.38rem]">
               Government Polytechnic for Women
             </span>
           </Link>
@@ -82,7 +79,7 @@ export function Header({ institute: _institute = INSTITUTE, headerNav }: HeaderP
         <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1.5 xl:flex 2xl:gap-2"
+            className="hidden items-center gap-1.5 xl:flex xl:gap-2 2xl:gap-2.5"
           >
             <HeaderCtaPills {...(pills ? { pills } : {})} />
             <HeaderAuthButtons />

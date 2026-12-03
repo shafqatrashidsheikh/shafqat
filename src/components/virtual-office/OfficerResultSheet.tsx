@@ -3,8 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { VoOfficerId } from "@/lib/virtual-office/types";
+import { portalListDepartments } from "@/server/portal/mutations";
 import {
   voApproveStudent,
   voAttendanceSummary,
@@ -22,6 +30,9 @@ import {
   voUploadAttendance,
   voUploadMarks,
 } from "@/server/virtual-office/mutations";
+
+type DepartmentOption = { id: string; name: string; slug: string };
+const ALL_DEPARTMENTS_VALUE = "__all__";
 
 type ApprovalRow = {
   id: string;
@@ -53,6 +64,7 @@ type NotificationRow = {
 export function OfficerResultSheet({
   officerId,
   accessToken,
+  defaultDepartmentId,
   summary,
   result,
   onClose,
@@ -60,11 +72,36 @@ export function OfficerResultSheet({
 }: {
   officerId: VoOfficerId;
   accessToken: string;
+  defaultDepartmentId?: string | null | undefined;
   summary: string | null;
   result: unknown;
   onClose: () => void;
   onChanged: () => Promise<void>;
 }) {
+  const [departments, setDepartments] = useState<DepartmentOption[]>([]);
+  const [departmentsLoading, setDepartmentsLoading] = useState(
+    officerId === "academic_data" || officerId === "student_notification",
+  );
+
+  useEffect(() => {
+    if (officerId !== "academic_data" && officerId !== "student_notification") return;
+    let cancelled = false;
+    setDepartmentsLoading(true);
+    portalListDepartments({ data: { accessToken } })
+      .then((rows) => {
+        if (!cancelled) setDepartments((rows ?? []) as DepartmentOption[]);
+      })
+      .catch(() => {
+        if (!cancelled) setDepartments([]);
+      })
+      .finally(() => {
+        if (!cancelled) setDepartmentsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken, officerId]);
+
   return (
     <div className="vo-result-sheet" role="dialog" aria-modal="true" onClick={onClose}>
       <div
@@ -92,13 +129,25 @@ export function OfficerResultSheet({
           <ApprovalOfficer accessToken={accessToken} onChanged={onChanged} />
         )}
         {officerId === "academic_data" && (
-          <AcademicOfficer accessToken={accessToken} onChanged={onChanged} />
+          <AcademicOfficer
+            accessToken={accessToken}
+            departments={departments}
+            departmentsLoading={departmentsLoading}
+            defaultDepartmentId={defaultDepartmentId}
+            onChanged={onChanged}
+          />
         )}
         {officerId === "website_management" && (
           <WebsiteOfficer accessToken={accessToken} onChanged={onChanged} />
         )}
         {officerId === "student_notification" && (
-          <NotificationOfficer accessToken={accessToken} onChanged={onChanged} />
+          <NotificationOfficer
+            accessToken={accessToken}
+            departments={departments}
+            departmentsLoading={departmentsLoading}
+            defaultDepartmentId={defaultDepartmentId}
+            onChanged={onChanged}
+          />
         )}
       </div>
     </div>
@@ -214,13 +263,19 @@ function ApprovalOfficer({
 
 function AcademicOfficer({
   accessToken,
+  departments,
+  departmentsLoading,
+  defaultDepartmentId,
   onChanged,
 }: {
   accessToken: string;
+  departments: DepartmentOption[];
+  departmentsLoading: boolean;
+  defaultDepartmentId?: string | null | undefined;
   onChanged: () => Promise<void>;
 }) {
   const [mode, setMode] = useState<"attendance" | "marks">("attendance");
-  const [departmentQuery, setDepartmentQuery] = useState("Computer Engineering");
+  const [departmentId, setDepartmentId] = useState(defaultDepartmentId ?? "");
   const [semester, setSemester] = useState("2");
   const [subjectName, setSubjectName] = useState("");
   const [dataBlock, setDataBlock] = useState("");
@@ -228,14 +283,27 @@ function AcademicOfficer({
   const [summary, setSummary] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (!departmentId && departments.length > 0) {
+      const preferred = defaultDepartmentId && departments.some((d) => d.id === defaultDepartmentId)
+        ? defaultDepartmentId
+        : departments[0]!.id;
+      setDepartmentId(preferred);
+    }
+  }, [defaultDepartmentId, departmentId, departments]);
+
   const upload = async () => {
+    if (!departmentId) {
+      setMessage("Please select a department.");
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {
       const sem = Number(semester);
       if (mode === "attendance") {
         const res = await voUploadAttendance({
-          data: { accessToken, departmentQuery, semester: sem, subjectName, dataBlock },
+          data: { accessToken, departmentId, semester: sem, subjectName, dataBlock },
         });
         setMessage(res.ok ? `Uploaded ${res.uploaded} row(s).` : res.message);
         setSummary(res.ok ? res.summary : null);
@@ -243,7 +311,7 @@ function AcademicOfficer({
         const res = await voUploadMarks({
           data: {
             accessToken,
-            departmentQuery,
+            departmentId,
             semester: sem,
             subjectName,
             dataBlock,
@@ -262,19 +330,23 @@ function AcademicOfficer({
   };
 
   const loadSummary = async () => {
+    if (!departmentId) {
+      setMessage("Please select a department.");
+      return;
+    }
     setBusy(true);
     try {
       const sem = Number(semester);
       if (mode === "attendance") {
         setSummary(
           await voAttendanceSummary({
-            data: { accessToken, departmentQuery, semester: sem, subjectName: subjectName || undefined },
+            data: { accessToken, departmentId, semester: sem, subjectName: subjectName || undefined },
           }),
         );
       } else {
         setSummary(
           await voMarksSummary({
-            data: { accessToken, departmentQuery, semester: sem, subjectName: subjectName || undefined },
+            data: { accessToken, departmentId, semester: sem, subjectName: subjectName || undefined },
           }),
         );
       }
@@ -298,16 +370,31 @@ function AcademicOfficer({
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <div>
-          <Label>Department</Label>
-          <Input value={departmentQuery} onChange={(e) => setDepartmentQuery(e.target.value)} />
+          <Label htmlFor="vo_acad_dept">Department</Label>
+          {departmentsLoading ? (
+            <p className="mt-2 text-xs text-muted-foreground">Loading departments…</p>
+          ) : (
+            <Select value={departmentId} onValueChange={setDepartmentId}>
+              <SelectTrigger id="vo_acad_dept" className="mt-1 w-full">
+                <SelectValue placeholder="Select department…" />
+              </SelectTrigger>
+              <SelectContent>
+                {departments.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
         <div>
           <Label>Semester</Label>
-          <Input value={semester} onChange={(e) => setSemester(e.target.value)} />
+          <Input className="mt-1" value={semester} onChange={(e) => setSemester(e.target.value)} />
         </div>
         <div>
           <Label>Subject</Label>
-          <Input value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />
+          <Input className="mt-1" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />
         </div>
       </div>
       <div className="mt-3">
@@ -315,10 +402,10 @@ function AcademicOfficer({
         <Textarea className="mt-1" rows={4} value={dataBlock} onChange={(e) => setDataBlock(e.target.value)} />
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => void upload()}>
+        <Button disabled={busy || departmentsLoading || !departmentId} onClick={() => void upload()}>
           Upload
         </Button>
-        <Button variant="outline" disabled={busy} onClick={() => void loadSummary()}>
+        <Button variant="outline" disabled={busy || departmentsLoading || !departmentId} onClick={() => void loadSummary()}>
           Show summary
         </Button>
       </div>
@@ -412,15 +499,21 @@ function WebsiteOfficer({
 
 function NotificationOfficer({
   accessToken,
+  departments,
+  departmentsLoading,
+  defaultDepartmentId,
   onChanged,
 }: {
   accessToken: string;
+  departments: DepartmentOption[];
+  departmentsLoading: boolean;
+  defaultDepartmentId?: string | null | undefined;
   onChanged: () => Promise<void>;
 }) {
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [departmentQuery, setDepartmentQuery] = useState("");
+  const [departmentId, setDepartmentId] = useState(defaultDepartmentId ?? "");
   const [semester, setSemester] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -443,7 +536,7 @@ function NotificationOfficer({
           accessToken,
           subject,
           body,
-          departmentQuery: departmentQuery || undefined,
+          departmentId: departmentId || undefined,
           semester: semester ? Number(semester) : undefined,
         },
       });
@@ -476,12 +569,31 @@ function NotificationOfficer({
       <h3 className="font-display text-base font-bold text-navy">Notifications</h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
-          <Label>Department</Label>
-          <Input value={departmentQuery} onChange={(e) => setDepartmentQuery(e.target.value)} />
+          <Label htmlFor="vo_notify_dept">Department</Label>
+          {departmentsLoading ? (
+            <p className="mt-2 text-xs text-muted-foreground">Loading departments…</p>
+          ) : (
+            <Select
+              value={departmentId || ALL_DEPARTMENTS_VALUE}
+              onValueChange={(val) => setDepartmentId(val === ALL_DEPARTMENTS_VALUE ? "" : val)}
+            >
+              <SelectTrigger id="vo_notify_dept" className="mt-1 w-full">
+                <SelectValue placeholder="All departments" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_DEPARTMENTS_VALUE}>All departments</SelectItem>
+                {departments.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
         <div>
           <Label>Semester</Label>
-          <Input value={semester} onChange={(e) => setSemester(e.target.value)} />
+          <Input className="mt-1" value={semester} onChange={(e) => setSemester(e.target.value)} />
         </div>
       </div>
       <div className="mt-3">

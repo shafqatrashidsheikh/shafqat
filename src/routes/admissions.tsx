@@ -1,8 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, getRouteApi } from "@tanstack/react-router";
 import { Check, ChevronRight } from "lucide-react";
 import { ApplyOnlineButton } from "@/components/site/ApplyOnlineButton";
 import { PageHeader } from "@/components/site/PageHeader";
 import { openGPWAssistant } from "@/components/gpw-assistant/events";
+import { fetchAdmissionStatus } from "@/server/cda/content";
+import { cn } from "@/lib/utils";
 import {
   ADMISSIONS_APPLY_LABEL,
   ADMISSIONS_ASSISTANT_BODY,
@@ -55,8 +57,19 @@ function statusFromLiveDates(
   };
 }
 
+const rootRoute = getRouteApi("__root__");
+
 export const Route = createFileRoute("/admissions")({
-  loader: () => loadAdmissionsData(),
+  loader: async () => {
+    const [admissions, isAdmissionOpen] = await Promise.all([
+      loadAdmissionsData(),
+      fetchAdmissionStatus().catch(() => false),
+    ]);
+    return {
+      ...admissions,
+      isAdmissionOpen,
+    };
+  },
   head: () => ({
     meta: [
       { title: "Admissions 2026 — GPW Srinagar" },
@@ -103,6 +116,9 @@ function QuietLink({
 
 function Admissions() {
   const data = Route.useLoaderData();
+  const siteChrome = rootRoute.useLoaderData();
+  const isAdmissionOpen =
+    data.isAdmissionOpen ?? data.cycle?.is_active ?? siteChrome?.isAdmissionOpen ?? false;
   const defaults = getStaticAdmissionCycle();
   const cycle = data.cycle ?? defaults;
 
@@ -139,8 +155,6 @@ function Admissions() {
 
   const applyButtonClass =
     "inline-flex min-h-11 w-auto shrink-0 self-start items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep";
-  const strongApplyClass =
-    "inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-brand-deep";
   const quietButtonClass =
     "inline-flex min-h-11 shrink-0 self-start items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep";
   const sectionLeadClass = "mt-2 w-full min-w-0 text-sm leading-relaxed text-muted-foreground";
@@ -152,12 +166,19 @@ function Admissions() {
       <div id="apply" className="scroll-mt-28 bg-background">
         <div className="container-page pb-6 pt-1 md:pb-7">
           <div className="flex w-full flex-col gap-3 rounded-2xl border border-border bg-surface-white px-4 py-4 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-5">
-            <ApplyOnlineButton
-              label={applyLabel}
-              className={applyButtonClass}
-              initialStatus={initialApplyStatus}
-            />
-            <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground sm:text-right">
+            {isAdmissionOpen && (
+              <ApplyOnlineButton
+                label={applyLabel}
+                className={applyButtonClass}
+                initialStatus={initialApplyStatus}
+              />
+            )}
+            <p
+              className={cn(
+                "min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground",
+                isAdmissionOpen ? "sm:text-right" : "text-left",
+              )}
+            >
               {stripText}
             </p>
           </div>
@@ -167,8 +188,10 @@ function Admissions() {
       <div className="bg-background pb-10 pt-2 md:pb-12 md:pt-3">
         <div className="container-page space-y-10 md:space-y-12">
           <section id="admission-overview" className="scroll-mt-28">
+            <div id="diploma-courses" className="sr-only" aria-hidden="true" />
+            <div id="programmes" className="sr-only" aria-hidden="true" />
             <h2 className="font-display text-[1.375rem] font-extrabold text-navy md:text-2xl">
-              Choose Your Diploma Programme
+              Diploma Courses
             </h2>
             <p className={sectionLeadClass}>{programmesIntro}</p>
             <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -278,13 +301,6 @@ function Admissions() {
                 </li>
               ))}
             </ol>
-            <div className="mt-6">
-              <ApplyOnlineButton
-                label={applyLabel}
-                className={strongApplyClass}
-                initialStatus={initialApplyStatus}
-              />
-            </div>
           </section>
 
           <section id="important-dates" className="scroll-mt-28">
@@ -430,11 +446,6 @@ function Admissions() {
             <h2 className="font-display text-xl font-extrabold text-navy">{ADMISSIONS_FINAL_CTA_TITLE}</h2>
             <p className="mt-1.5 w-full text-sm leading-relaxed text-muted-foreground">{ADMISSIONS_FINAL_CTA_BODY}</p>
           </div>
-          <ApplyOnlineButton
-            label={applyLabel}
-            className={strongApplyClass}
-            initialStatus={initialApplyStatus}
-          />
         </div>
       </section>
     </div>

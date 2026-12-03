@@ -1,0 +1,212 @@
+/* Component-scoped styles for Previous Results cards with background imagery fading down to the grey text */
+
+@keyframes pr-card-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(36 87 166 / 0.85),
+      0 0 20px 3px rgb(110 72 219 / 0.38),
+      0 12px 28px -8px rgb(23 54 93 / 0.22);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2.5px rgb(43 95 176 / 0.98),
+      0 0 28px 5px rgb(126 84 240 / 0.48),
+      0 16px 34px -8px rgb(23 54 93 / 0.28);
+  }
+}
+
+.pr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  border-radius: 1.25rem;
+  border: 1px solid #dce6f5;
+  background: #ffffff;
+  box-shadow:
+    0 2px 8px -2px rgb(23 54 93 / 0.06),
+    0 8px 20px -8px rgb(23 54 93 / 0.08);
+  overflow: hidden;
+  touch-action: manipulation;
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 240ms ease;
+}
+
+/* Background image placed in upper portion of card, fading down up to the grey text */
+.pr-card__bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 12.5rem;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: transparent;
+}
+
+.pr-card__bg img {
+  display: block;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  object-fit: cover !important;
+  filter: contrast(1.02) saturate(1.04);
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Gradient fade melting the background photo into solid white right up to the grey subtitle */
+.pr-card__fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.02) 22%,
+    rgba(255, 255, 255, 0.32) 48%,
+    rgba(255, 255, 255, 0.72) 68%,
+    rgba(255, 255, 255, 0.94) 86%,
+    #ffffff 100%
+  );
+}
+
+/* Top corner controls over the image */
+.pr-card__topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.75rem 0;
+}
+
+/* Floating bookmark button in top-right */
+.pr-card__bookmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #17365d;
+  box-shadow: 0 2px 6px -1px rgba(23, 54, 93, 0.2);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+  cursor: pointer;
+}
+
+.pr-card__bookmark:hover {
+  transform: scale(1.08);
+  background: #ffffff;
+  color: #2457a6;
+}
+
+.pr-card__bookmark:active {
+  transform: scale(0.94);
+}
+
+/* Stretched trigger for full-card click/tap selection */
+.pr-card__select-trigger {
+  position: static;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.pr-card__select-trigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.pr-card__select-trigger:focus-visible {
+  outline: none;
+}
+
+.pr-card:has(.pr-card__select-trigger:focus-visible) {
+  outline: 3px solid var(--primary-blue, #2457a6);
+  outline-offset: 3px;
+}
+
+/* Interactive elements kept above the stretched click area */
+.pr-card__cta {
+  position: relative;
+  z-index: 2;
+}
+
+/* Desktop hover: slight lift & refined border glow */
+@media (hover: hover) and (pointer: fine) {
+  .pr-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(36 87 166 / 0.6);
+    box-shadow:
+      0 0 0 1px rgb(36 87 166 / 0.3),
+      0 0 18px rgb(110 72 219 / 0.22),
+      0 14px 28px -10px rgb(23 54 93 / 0.15);
+  }
+
+  .pr-card:hover .pr-card__bg img {
+    transform: scale(1.035);
+  }
+}
+
+/* Touch feedback: instantaneous glowing border when touched / pressed */
+.pr-card:active {
+  transform: scale(0.992);
+  border-color: rgb(43 95 176 / 0.95);
+  box-shadow:
+    0 0 0 2px rgb(36 87 166 / 0.85),
+    0 0 22px 3px rgb(110 72 219 / 0.42),
+    0 10px 22px -6px rgb(23 54 93 / 0.2);
+}
+
+/* Selected state: persistent glowing border in website theme with gentle breathing pulse */
+.pr-card[data-selected="true"] {
+  border-color: rgb(43 95 176 / 0.95);
+  animation: pr-card-glow 2.8s ease-in-out infinite;
+}
+
+.pr-card[data-selected="true"] .pr-card__bg img {
+  transform: scale(1.025);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-card,
+  .pr-card__bg img {
+    transition: none;
+  }
+
+  .pr-card[data-selected="true"] {
+    animation: none;
+    transform: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pr-card:hover {
+      transform: none;
+    }
+
+    .pr-card:hover .pr-card__bg img {
+      transform: none;
+    }
+  }
+}

@@ -20,8 +20,9 @@ import {
   JKBOTE_APPLY_URL,
 } from "@/lib/admissions-data";
 import { formatDate, getStaticAdmissionsData } from "@/lib/supabase/fallback";
+import { GPW_DEPARTMENTS } from "@/lib/departments-data";
 import type { NoticeItem } from "@/lib/notices-data";
-import { getSupabaseServer } from "@/lib/supabase/server";
+import { getSupabaseAdmin, getSupabaseServer } from "@/lib/supabase/server";
 import { requireAdmin } from "@/server/cma/auth";
 import type {
   AdmissionsData,
@@ -107,7 +108,9 @@ async function adminOrPublicClient(accessToken?: string) {
 /** CDA — read admissions content */
 let admissionsMissingTablesLogged = false;
 
-function isMissingRelationError(error: { code?: string; message?: string } | null | undefined): boolean {
+function isMissingRelationError(
+  error: { code?: string; message?: string } | null | undefined,
+): boolean {
   if (!error) return false;
   return error.code === "PGRST205" || /Could not find the table/i.test(error.message ?? "");
 }
@@ -117,11 +120,15 @@ export const fetchAdmissionsData = createServerFn({ method: "GET" }).handler(
     if (!isSupabaseConfigured()) return getStaticAdmissionsData();
 
     try {
-      const supabase = getSupabaseServer();
+      let supabase = getSupabaseServer();
+      try {
+        supabase = getSupabaseAdmin();
+      } catch {
+        // use getSupabaseServer
+      }
       const { data: cycle, error: cycleError } = await supabase
         .from("admission_cycles")
         .select("*")
-        .eq("is_active", true)
         .order("year", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -132,14 +139,20 @@ export const fetchAdmissionsData = createServerFn({ method: "GET" }).handler(
       }
 
       if (!cycle) {
-        console.error("[CDA] fetchAdmissionsData: no active admission cycle, using static fallback");
+        console.error(
+          "[CDA] fetchAdmissionsData: no active admission cycle, using static fallback",
+        );
         return getStaticAdmissionsData();
       }
 
       const staticFallback = getStaticAdmissionsData();
       const [steps, documents, dates, faqs, programmes, eligibility] = await Promise.all([
         supabase.from("admission_steps").select("*").eq("cycle_id", cycle.id).order("sort_order"),
-        supabase.from("admission_documents").select("*").eq("cycle_id", cycle.id).order("sort_order"),
+        supabase
+          .from("admission_documents")
+          .select("*")
+          .eq("cycle_id", cycle.id)
+          .order("sort_order"),
         supabase.from("admission_dates").select("*").eq("cycle_id", cycle.id).order("sort_order"),
         supabase.from("admission_faqs").select("*").eq("cycle_id", cycle.id).order("sort_order"),
         supabase
@@ -148,7 +161,11 @@ export const fetchAdmissionsData = createServerFn({ method: "GET" }).handler(
           .eq("cycle_id", cycle.id)
           .eq("is_active", true)
           .order("sort_order"),
-        supabase.from("admission_eligibility_groups").select("*").eq("cycle_id", cycle.id).order("sort_order"),
+        supabase
+          .from("admission_eligibility_groups")
+          .select("*")
+          .eq("cycle_id", cycle.id)
+          .order("sort_order"),
       ]);
 
       const missingExtendedTables =
@@ -169,7 +186,9 @@ export const fetchAdmissionsData = createServerFn({ method: "GET" }).handler(
       const result = {
         cycle: asCycle(cycle as Record<string, unknown>),
         steps: steps.error ? [] : (steps.data ?? []),
-        documents: documents.error ? [] : asDocuments(documents.data as Record<string, unknown>[] | null),
+        documents: documents.error
+          ? []
+          : asDocuments(documents.data as Record<string, unknown>[] | null),
         dates: dates.error ? [] : (dates.data ?? []),
         faqs: faqs.error ? [] : (faqs.data ?? []),
         programmes:
@@ -210,7 +229,11 @@ export const fetchNotices = createServerFn({ method: "POST" })
     if (!isSupabaseConfigured()) return [];
 
     const supabase = await adminOrPublicClient(data?.accessToken);
-    let query = supabase.from("notices").select("*").order("sort_order").order("published_at", { ascending: false });
+    let query = supabase
+      .from("notices")
+      .select("*")
+      .order("sort_order")
+      .order("published_at", { ascending: false });
     if (!data?.accessToken) query = query.eq("is_published", true);
     const { data: rows, error } = await query;
     if (error) throw error;
@@ -221,14 +244,43 @@ export const fetchNotices = createServerFn({ method: "POST" })
 export const fetchDepartments = createServerFn({ method: "POST" })
   .validator(z.object({ accessToken: z.string().optional() }).optional())
   .handler(async ({ data }) => {
-    if (!isSupabaseConfigured()) return [];
+    const fallbackDepartments = GPW_DEPARTMENTS.map((d, i) => ({
+      id: d.slug,
+      slug: d.slug,
+      name: d.name,
+      summary: d.summary,
+      overview: d.overview,
+      category_label: d.categoryLabel,
+      duration: d.duration,
+      eligibility: d.eligibility,
+      program_type: d.programType,
+      stream: d.stream,
+      icon: d.icon,
+      has_departmental_labs: d.hasDepartmentalLabs,
+      career_areas: Array.from(d.careerAreas ?? []),
+      image_asset_key: null,
+      image_alt: d.image?.alt || "",
+      head_name: null,
+      sort_order: d.sortOrder ?? i,
+      is_active: true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }));
 
-    const supabase = await adminOrPublicClient(data?.accessToken);
-    let query = supabase.from("departments").select("*").order("sort_order");
-    if (!data?.accessToken) query = query.eq("is_active", true);
-    const { data: rows, error } = await query;
-    if (error) throw error;
-    return rows ?? [];
+    if (!isSupabaseConfigured()) return fallbackDepartments;
+
+    try {
+      const supabase = await adminOrPublicClient(data?.accessToken);
+      let query = supabase.from("departments").select("*").order("sort_order");
+      if (!data?.accessToken) query = query.eq("is_active", true);
+      const { data: rows, error } = await query;
+      if (error) throw error;
+      if (rows && rows.length > 0) return rows;
+    } catch {
+      // Fall through to fallback below
+    }
+
+    return fallbackDepartments;
   });
 
 /** CDA — read programs */
@@ -312,11 +364,13 @@ export function mapNoticeRow(row: {
 }
 
 /** CDA — public notices list for /notices page */
-export const fetchPublicNotices = createServerFn({ method: "GET" }).handler(async (): Promise<NoticeItem[]> => {
-  const rows = await fetchNotices({ data: {} });
-  if (!rows?.length) return [];
-  return rows.map(mapNoticeRow);
-});
+export const fetchPublicNotices = createServerFn({ method: "GET" }).handler(
+  async (): Promise<NoticeItem[]> => {
+    const rows = await fetchNotices({ data: {} });
+    if (!rows?.length) return [];
+    return rows.map(mapNoticeRow);
+  },
+);
 
 /** CDA — page sections (public or admin) */
 export const fetchPageSections = createServerFn({ method: "POST" })
@@ -397,6 +451,51 @@ export async function loadMediaUrlMap(): Promise<Record<string, string>> {
   }
 }
 
+/** CDA — admission status (true = open, false = closed) */
+export const fetchAdmissionStatus = createServerFn({ method: "GET" }).handler(
+  async (): Promise<boolean> => {
+    if (!isSupabaseConfigured()) return true;
+
+    try {
+      // 1. Prefer service role client on server to bypass RLS and read actual boolean flag
+      try {
+        const adminSupabase = getSupabaseAdmin();
+        const { data: cycle, error } = await adminSupabase
+          .from("admission_cycles")
+          .select("is_active")
+          .order("year", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (!error && cycle) {
+          return Boolean(cycle.is_active);
+        }
+      } catch {
+        // Fall back to public client below
+      }
+
+      // 2. Public / anon client fallback:
+      // Due to RLS policy `Public read admission_cycles` using (is_active = true),
+      // if anon query returns a row, is_active is true. If 0 rows return, admissions are closed (false).
+      const publicSupabase = getSupabaseServer();
+      const { data: publicCycle, error: publicError } = await publicSupabase
+        .from("admission_cycles")
+        .select("is_active")
+        .order("year", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (publicError) {
+        return false;
+      }
+
+      return Boolean(publicCycle?.is_active);
+    } catch {
+      return false;
+    }
+  },
+);
+
 /** CDA — read admissions admin data */
 export const fetchAdmissionsAdmin = createServerFn({ method: "POST" })
   .validator(z.object({ accessToken: z.string() }))
@@ -407,7 +506,6 @@ export const fetchAdmissionsAdmin = createServerFn({ method: "POST" })
     const { data: cycle } = await supabase
       .from("admission_cycles")
       .select("*")
-      .eq("is_active", true)
       .order("year", { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -419,8 +517,16 @@ export const fetchAdmissionsAdmin = createServerFn({ method: "POST" })
       supabase.from("admission_documents").select("*").eq("cycle_id", cycle.id).order("sort_order"),
       supabase.from("admission_dates").select("*").eq("cycle_id", cycle.id).order("sort_order"),
       supabase.from("admission_faqs").select("*").eq("cycle_id", cycle.id).order("sort_order"),
-      supabase.from("admission_programmes").select("*").eq("cycle_id", cycle.id).order("sort_order"),
-      supabase.from("admission_eligibility_groups").select("*").eq("cycle_id", cycle.id).order("sort_order"),
+      supabase
+        .from("admission_programmes")
+        .select("*")
+        .eq("cycle_id", cycle.id)
+        .order("sort_order"),
+      supabase
+        .from("admission_eligibility_groups")
+        .select("*")
+        .eq("cycle_id", cycle.id)
+        .order("sort_order"),
     ]);
 
     return {

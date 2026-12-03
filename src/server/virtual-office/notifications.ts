@@ -1,7 +1,7 @@
 import { canManageAcademicData } from "@/lib/auth/roles";
 import type { VoContext } from "@/server/virtual-office/auth";
 import { assertDepartmentScope, writeVoAudit } from "@/server/virtual-office/auth";
-import { resolveDepartmentByQuery } from "@/server/virtual-office/academic";
+import { resolveDepartment } from "@/server/virtual-office/academic";
 import { isStudentEmailConfigured, sendStudentEmail } from "@/server/virtual-office/email";
 
 function assertNotifyAccess(ctx: VoContext) {
@@ -15,6 +15,7 @@ export async function prepareNotification(
   input: {
     subject: string;
     body: string;
+    departmentId?: string;
     departmentQuery?: string;
     semester?: number;
     autoQueue?: boolean;
@@ -25,13 +26,13 @@ export async function prepareNotification(
   let departmentId: string | null = null;
   let departmentName: string | null = null;
 
-  if (input.departmentQuery) {
-    const dept = await resolveDepartmentByQuery(ctx, input.departmentQuery);
+  if (input.departmentId || input.departmentQuery) {
+    const dept = await resolveDepartment(ctx, input);
     if (!dept) {
       return {
         ok: false as const,
         needsClarification: true,
-        message: `Department not found for “${input.departmentQuery}”.`,
+        message: `Department not found${input.departmentQuery ? ` for “${input.departmentQuery}”` : ""}.`,
       };
     }
     assertDepartmentScope(ctx, dept.id);

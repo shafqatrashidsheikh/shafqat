@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { INSTITUTE, HEADER_CTA_PILLS, UTILITY_STRIP } from "@/lib/site-data";
 import { PRINCIPAL } from "@/lib/principal-data";
 import { CAMPUS_FACILITIES, CAMPUS_GALLERY } from "@/lib/campus-data";
+import { CAMPUS_IMAGES } from "@/lib/campus-images";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { requireAdmin } from "@/server/cma/auth";
 import { loadMediaUrlMap } from "@/server/cda/content";
@@ -19,7 +20,7 @@ import type {
   InstituteSettings,
 } from "@/lib/supabase/types";
 import type { HeaderCtaPill } from "@/lib/site-data";
-import type { GpwDepartment } from "@/lib/departments-data";
+import { GPW_DEPARTMENTS, type GpwDepartment } from "@/lib/departments-data";
 
 async function adminOrPublicClient(accessToken?: string) {
   if (accessToken) {
@@ -65,6 +66,203 @@ export const fetchDepartmentBySlug = createServerFn({ method: "GET" })
       return null;
     }
   });
+
+export type DepartmentGalleryImage = {
+  id: string;
+  public_url: string;
+  title: string;
+  alt_text: string;
+  created_at?: string;
+};
+
+/** CDA — dynamic department gallery photos from Supabase Storage & media_assets */
+export const fetchDepartmentGalleryBySlug = createServerFn({ method: "GET" })
+  .validator(z.object({ slug: z.string(), accessToken: z.string().optional() }))
+  .handler(async ({ data }): Promise<DepartmentGalleryImage[]> => {
+    if (!isSupabaseConfigured()) {
+      return getFallbackDepartmentGallery(data.slug);
+    }
+
+    try {
+      const supabase = await adminOrPublicClient(data.accessToken);
+
+      // 1. Get department ID
+      const { data: dept } = await supabase
+        .from("departments")
+        .select("id, slug, name")
+        .eq("slug", data.slug)
+        .maybeSingle();
+
+      const deptId = dept?.id;
+      const deptSlug = data.slug;
+
+      // 2. Query media_assets
+      let query = supabase
+        .from("media_assets")
+        .select("id, public_url, title, alt_text, tags, folder, storage_path, asset_key, created_at")
+        .eq("media_kind", "image")
+        .order("created_at", { ascending: false });
+
+      if (!data.accessToken) {
+        query = query.eq("is_active", true);
+      }
+
+      const { data: assets, error } = await query;
+      if (error || !assets || assets.length === 0) {
+        return getFallbackDepartmentGallery(data.slug);
+      }
+
+      const deptIdTag = deptId ? `dept:${deptId}` : null;
+      const deptSlugTag = `dept-slug:${deptSlug}`;
+
+      const matched = assets.filter((asset) => {
+        const tags = Array.isArray(asset.tags) ? asset.tags : [];
+        if (deptIdTag && tags.includes(deptIdTag)) return true;
+        if (tags.includes(deptSlugTag)) return true;
+        if (deptId && tags.includes(deptId)) return true;
+        if (tags.includes(deptSlug)) return true;
+        if (
+          asset.folder === "departments" &&
+          (asset.storage_path.includes(deptSlug) ||
+            (asset.asset_key ?? "").includes(deptSlug) ||
+            asset.title.toLowerCase().includes(deptSlug))
+        ) {
+          return true;
+        }
+        return false;
+      });
+
+      if (matched.length > 0) {
+        return matched.map((m) => ({
+          id: m.id,
+          public_url: m.public_url,
+          title: m.title || dept?.name || "Department photo",
+          alt_text: m.alt_text || `${dept?.name ?? "Department"} laboratory photo`,
+          created_at: m.created_at,
+        }));
+      }
+
+      const hasAnyGalleryAssets = assets.some(
+        (asset) =>
+          (Array.isArray(asset.tags) && asset.tags.includes("department-gallery")) ||
+          asset.folder === "departments",
+      );
+
+      return hasAnyGalleryAssets ? [] : getFallbackDepartmentGallery(data.slug);
+    } catch {
+      return getFallbackDepartmentGallery(data.slug);
+    }
+  });
+
+export type AllDepartmentGalleryPhoto = DepartmentGalleryImage & {
+  departmentSlug: string;
+  departmentName: string;
+};
+
+/** CDA — fetch gallery photos across all departments */
+export const fetchAllDepartmentGalleries = createServerFn({ method: "GET" })
+  .validator(z.object({ accessToken: z.string().optional() }).optional())
+  .handler(async ({ data }): Promise<AllDepartmentGalleryPhoto[]> => {
+    const accessToken = data?.accessToken;
+    const allPhotos: AllDepartmentGalleryPhoto[] = [];
+
+    await Promise.all(
+      GPW_DEPARTMENTS.map(async (dept) => {
+        try {
+          const photos = await fetchDepartmentGalleryBySlug({
+            data: { slug: dept.slug, accessToken },
+          });
+          for (const p of photos) {
+            allPhotos.push({
+              ...p,
+              departmentSlug: dept.slug,
+              departmentName: dept.name,
+            });
+          }
+        } catch {
+          // ignore individual department failure
+        }
+      }),
+    );
+
+    return allPhotos;
+  });
+
+function getFallbackDepartmentGallery(slug: string): DepartmentGalleryImage[] {
+  const FALLBACK_MAP: Record<string, { src: string; title: string; alt: string }[]> = {
+    "computer-engineering": [
+      {
+        src: CAMPUS_IMAGES.computerLab2,
+        title: "High-Speed Computing Lab",
+        alt: "Workstations and computing systems in Computer Lab 2 at GPW Srinagar",
+      },
+    ],
+    "electronics-communication-engineering": [
+      {
+        src: CAMPUS_IMAGES.electronicsLabStudents,
+        title: "Electronics & Communication Systems Lab",
+        alt: "Electronics diploma students conducting circuit practicals",
+      },
+      {
+        src: CAMPUS_IMAGES.electronicsHardwareLab,
+        title: "Hardware & Measurement Lab",
+        alt: "Electronics hardware trainer panels and measurement equipment in the ENC laboratory",
+      },
+    ],
+    "textile-technology": [
+      {
+        src: CAMPUS_IMAGES.textileWorkshopLab,
+        title: "Textile Weaving & Warping Workshop",
+        alt: "Warping wheel, yarn beams and weaving equipment in the Textile Technology workshop",
+      },
+    ],
+    "medical-lab-technology": [
+      {
+        src: CAMPUS_IMAGES.microscopeLab,
+        title: "Clinical Diagnostics & Microscopy Lab",
+        alt: "High-precision binocular microscopy workstations for MLT students",
+      },
+    ],
+    "office-management-computer-applications": [
+      {
+        src: CAMPUS_IMAGES.computerLabStudents,
+        title: "Office Automation & Business Informatics Lab",
+        alt: "Students working on computer applications and office software",
+      },
+    ],
+    "garment-technology": [
+      {
+        src: CAMPUS_IMAGES.garmentWorkshopLab,
+        title: "Fashion & Textile Practical Workshop",
+        alt: "Garment manufacturing and finishing machinery in the Garment Technology workshop",
+      },
+    ],
+    "food-technology": [
+      {
+        src: CAMPUS_IMAGES.foodProcessingLab,
+        title: "Food Processing Technology Equipment",
+        alt: "Food processing, baking ovens and thermal equipment in the Food Technology laboratory",
+      },
+    ],
+    "travel-tourism": [
+      {
+        src: CAMPUS_IMAGES.smartClassroomStudents,
+        title: "Travel & Tourism Classroom",
+        alt: "Travel & Tourism classroom session at GPW Srinagar",
+      },
+    ],
+  };
+
+  const list = FALLBACK_MAP[slug];
+  if (!list || list.length === 0) return [];
+
+  return list.map((item, index) => ({
+    id: `static-${slug}-${index}`,
+    public_url: item.src,
+    title: item.title,
+    alt_text: item.alt,
+  }));
+}
 
 /** CDA — institute contact settings */
 export const fetchInstituteSettings = createServerFn({ method: "GET" }).handler(

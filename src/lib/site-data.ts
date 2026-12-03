@@ -9,8 +9,7 @@ export const INSTITUTE = {
   phone: "0194-2491176",
   email: "wpolysgr@yahoo.co.in",
   /** Bemina campus — verified coordinates (34°4′43″N 74°45′47″E) */
-  mapEmbedUrl:
-    "https://www.google.com/maps?q=34.078611,74.763056&hl=en&z=16&output=embed",
+  mapEmbedUrl: "https://www.google.com/maps?q=34.078611,74.763056&hl=en&z=16&output=embed",
   mapLink:
     "https://www.google.com/maps/search/?api=1&query=Government+Polytechnic+for+Women+Bemina+Srinagar",
 };
@@ -42,7 +41,7 @@ export const FOOTER_QUICK_LINKS = [
 
 /** Official footer Academics column */
 export const FOOTER_ACADEMIC_LINKS = [
-  { label: "Diploma Programmes", to: "/academics#programmes" },
+  { label: "Departments", to: "/academics#departments" },
   { label: "Syllabus & Downloads", to: "/downloads" },
   { label: "Academic Calendar", to: "/academic-calendar" },
   { label: "Faculty & Staff", to: "/faculty" },
@@ -188,11 +187,19 @@ export type HeaderCtaPill = {
 /** Pill CTA buttons in the header — each opens a dropdown of action links */
 export const HEADER_CTA_PILLS: HeaderCtaPill[] = [
   {
+    label: "About",
+    to: "/about",
+    items: [
+      { label: "About Us", to: "/about", primary: true },
+      { label: "Site Directory", to: "/site-directory" },
+    ],
+  },
+  {
     label: "Admissions",
     to: "/admissions",
     items: [
       { label: "Apply Now", action: "apply-online", primary: true },
-      { label: "Admission Information", to: "/admissions#admission-overview" },
+      { label: "Diploma Courses", to: "/admissions#admission-overview" },
       { label: "Eligibility", to: "/admissions#eligibility" },
       { label: "Application Process", to: "/admissions#application-process" },
       { label: "Important Dates", to: "/admissions#important-dates" },
@@ -205,7 +212,7 @@ export const HEADER_CTA_PILLS: HeaderCtaPill[] = [
     label: "Academics",
     to: "/academics",
     items: [
-      { label: "Diploma Programmes", to: "/academics#programmes", primary: true },
+      { label: "Departments", to: "/academics#departments", primary: true },
       { label: "Syllabus & Downloads", to: "/downloads" },
       { label: "Academic Calendar", to: "/academic-calendar" },
       { label: "Examination & Results", to: "/examination" },

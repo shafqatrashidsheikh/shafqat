@@ -1,6 +1,7 @@
 import { NOTICES } from "@/lib/notices-data";
 import type { NoticeItem } from "@/lib/notices-data";
 import { loadMediaUrlMap, fetchDepartments } from "@/server/cda/content";
+import { fetchAllDepartmentGalleries } from "@/server/cda/site-extended";
 import { GPW_DEPARTMENTS } from "@/lib/departments-data";
 import { mapDbDepartmentToGpw } from "@/lib/departments-cms";
 import { PROGRAMS, ACADEMIC_UNITS } from "@/lib/site-data";
@@ -18,9 +19,10 @@ export async function loadNoticesData(): Promise<NoticeItem[]> {
  */
 export async function loadAcademicsData() {
   try {
-    const [departments, mediaMap] = await Promise.all([
+    const [departments, mediaMap, gallery] = await Promise.all([
       fetchDepartments({ data: {} }),
       loadMediaUrlMap(),
+      fetchAllDepartmentGalleries({ data: {} }).catch(() => []),
     ]);
 
     const cmsBySlug = new Map(
@@ -41,12 +43,15 @@ export async function loadAcademicsData() {
         const fromCms = cmsBySlug.get(dept.slug);
         return fromCms?.image ? { ...dept, image: fromCms.image } : dept;
       }),
+      gallery,
     };
   } catch {
+    const gallery = await fetchAllDepartmentGalleries({ data: {} }).catch(() => []);
     return {
       programs: PROGRAMS,
       academicUnits: ACADEMIC_UNITS.map((u) => ({ title: u.title, subtitle: u.subtitle, to: u.to })),
       departments: [...GPW_DEPARTMENTS],
+      gallery,
     };
   }
 }

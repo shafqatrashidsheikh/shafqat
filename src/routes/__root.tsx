@@ -125,7 +125,6 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => loadSiteChrome(),
-  staleTime: 5 * 60_000,
   head: () => ({
     meta: [
       { charSet: "utf-8" },

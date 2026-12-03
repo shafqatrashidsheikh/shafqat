@@ -15,10 +15,9 @@ import { cn } from "@/lib/utils";
 
 /** Shared pill style for all header navigation buttons (nav + auth). */
 export const HEADER_PILL =
-  "inline-flex h-9 min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface-white px-2.5 text-[12px] font-semibold text-navy shadow-sm transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-brand/40 hover:bg-light-blue hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 xl:h-10 xl:min-h-10 xl:px-3.5 xl:text-[13px] 2xl:h-11 2xl:min-h-11 2xl:px-5 2xl:text-sm";
+  "inline-flex h-9 min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface-white px-2.5 text-[12px] font-semibold text-navy shadow-sm transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-brand/40 hover:bg-light-blue hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 xl:h-9 xl:min-h-9 xl:px-3 xl:text-[12.5px] 2xl:h-10 2xl:min-h-10 2xl:px-4 2xl:text-[13px]";
 
-export const HEADER_PILL_OPEN =
-  "border-brand/40 bg-light-blue shadow-md";
+export const HEADER_PILL_OPEN = "border-brand/40 bg-light-blue shadow-md";
 
 export const HEADER_PILL_ACTIVE =
   "border-brand/35 bg-light-blue/70 shadow-[inset_0_-2px_0_0_#2457A6]";
@@ -67,10 +66,15 @@ function DropdownItem({
   itemRef: (el: HTMLAnchorElement | HTMLButtonElement | null) => void;
   onClose: () => void;
 }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isItemActive =
+    item.to && !item.to.includes("#") ? isRouteActive(pathname, item.to) : false;
+
   const menuClass = cn(
     "block w-full cursor-pointer rounded-xl px-3.5 py-2.5 text-left text-sm whitespace-nowrap transition-[background-color,color] duration-150 ease-out",
     "text-navy hover:bg-light-blue hover:text-brand focus-visible:bg-light-blue focus-visible:text-brand focus-visible:outline-none",
-    item.primary && "font-semibold text-brand",
+    item.primary && "font-semibold",
+    isItemActive && "bg-light-blue/70 font-semibold text-brand",
   );
 
   if (item.comingSoon || (!item.to && item.action !== "apply-online")) {
@@ -127,7 +131,9 @@ function HoverNavItem({
 }: NavItemProps) {
   const menuId = useId();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const active = isRouteActive(pathname, pill.to);
+  const active =
+    isRouteActive(pathname, pill.to) ||
+    pill.items.some((item) => item.to && isRouteActive(pathname, item.to));
   const itemRefs = useRef<(HTMLAnchorElement | HTMLButtonElement | null)[]>([]);
 
   const onTriggerKeyDown = (e: ReactKeyboardEvent) => {
@@ -189,11 +195,7 @@ function HoverNavItem({
     >
       <Link
         to={pill.to}
-        className={cn(
-          HEADER_PILL,
-          open && HEADER_PILL_OPEN,
-          active && !open && HEADER_PILL_ACTIVE,
-        )}
+        className={cn(HEADER_PILL, open && HEADER_PILL_OPEN, active && !open && HEADER_PILL_ACTIVE)}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls={menuId}
@@ -212,7 +214,7 @@ function HoverNavItem({
         {pill.label}
         <ChevronDown
           className={cn(
-            "size-4 shrink-0 opacity-70 transition-transform duration-200 ease-out xl:size-[1.125rem]",
+            "size-3.5 shrink-0 opacity-70 transition-transform duration-200 ease-out xl:size-[0.95rem]",
             open && "rotate-180",
           )}
           aria-hidden="true"
@@ -268,6 +270,8 @@ type HeaderCtaPillsProps = {
 };
 
 export function HeaderCtaPills({ className, pills = HEADER_CTA_PILLS }: HeaderCtaPillsProps) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isHomeActive = pathname === "/";
   const [openLabel, setOpenLabel] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fineHover = useFineHover();
@@ -320,8 +324,14 @@ export function HeaderCtaPills({ className, pills = HEADER_CTA_PILLS }: HeaderCt
   return (
     <div
       data-nav-pills
-      className={cn("flex shrink-0 flex-nowrap items-center gap-2 2xl:gap-2.5", className)}
+      className={cn(
+        "flex shrink-0 flex-nowrap items-center gap-1.5 xl:gap-2 2xl:gap-2.5",
+        className,
+      )}
     >
+      <Link to="/" className={cn(HEADER_PILL, isHomeActive && HEADER_PILL_ACTIVE)}>
+        Home
+      </Link>
       {pills.map((pill, index) => (
         <HoverNavItem
           key={pill.label}
@@ -345,39 +355,64 @@ export function HeaderCtaMobileGroups({
   pills = HEADER_CTA_PILLS,
 }: {
   onNavigate?: () => void;
-  pills?: HeaderCtaPill[];
+  pills?: HeaderCtaPill[] | undefined;
 }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isHomeActive = pathname === "/";
   const [expanded, setExpanded] = useState<string | null>(null);
 
   return (
     <div className="space-y-2 border-t border-border px-3 py-4">
+      <Link
+        to="/"
+        onClick={onNavigate}
+        className={cn(
+          "flex min-h-11 w-full items-center rounded-xl border border-border/80 bg-surface-white px-3 py-2.5 text-left text-sm font-semibold text-navy transition-colors hover:bg-light-blue hover:text-brand",
+          isHomeActive &&
+            "border-brand/40 bg-light-blue/70 font-bold text-brand shadow-[inset_0_-2px_0_0_#2457A6]",
+        )}
+      >
+        Home
+      </Link>
       {pills.map((pill) => {
         const isOpen = expanded === pill.label;
+        const isPillActive =
+          isRouteActive(pathname, pill.to) ||
+          pill.items.some((item) => item.to && isRouteActive(pathname, item.to));
+
         return (
           <div key={pill.label} className="rounded-xl border border-border/80 bg-surface-white">
             <button
               type="button"
-              className="flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-left text-sm font-semibold text-navy"
+              className={cn(
+                "flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-left text-sm font-semibold text-navy",
+                isPillActive && "text-brand font-bold",
+              )}
               aria-expanded={isOpen}
               onClick={() => setExpanded(isOpen ? null : pill.label)}
             >
               {pill.label}
               <ChevronDown
-                className={cn("size-4 shrink-0 text-brand transition-transform duration-200", isOpen && "rotate-180")}
+                className={cn(
+                  "size-4 shrink-0 text-brand transition-transform duration-200",
+                  isOpen && "rotate-180",
+                )}
                 aria-hidden="true"
               />
             </button>
             {isOpen && (
               <ul className="space-y-0.5 border-t border-border px-1 pb-2 pt-1">
-                <li>
-                  <Link
-                    to={pill.to}
-                    onClick={onNavigate}
-                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-semibold text-brand hover:bg-light-blue"
-                  >
-                    View {pill.label}
-                  </Link>
-                </li>
+                {pill.label !== "About" && (
+                  <li>
+                    <Link
+                      to={pill.to}
+                      onClick={onNavigate}
+                      className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-semibold text-brand hover:bg-light-blue"
+                    >
+                      View {pill.label}
+                    </Link>
+                  </li>
+                )}
                 {pill.items.map((item) => {
                   if (item.comingSoon || (!item.to && item.action !== "apply-online")) {
                     return (
@@ -397,13 +432,15 @@ export function HeaderCtaMobileGroups({
                           {...(onNavigate ? { onBeforeApply: onNavigate } : {})}
                           className={cn(
                             "block min-h-11 w-full cursor-pointer rounded-lg px-3 py-2.5 text-left text-sm transition-[background-color,color] duration-150 ease-out hover:bg-light-blue hover:text-brand",
-                            item.primary ? "font-semibold text-brand" : "font-medium text-navy",
+                            item.primary ? "font-semibold text-navy" : "font-medium text-navy",
                           )}
                         />
                       </li>
                     );
                   }
                   const { to, hash } = splitHref(item.to!);
+                  const isItemActive =
+                    item.to && !item.to.includes("#") ? isRouteActive(pathname, item.to!) : false;
                   return (
                     <li key={item.label}>
                       <Link
@@ -412,7 +449,9 @@ export function HeaderCtaMobileGroups({
                         onClick={onNavigate}
                         className={cn(
                           "block min-h-11 cursor-pointer rounded-lg px-3 py-2.5 text-sm transition-[background-color,color] duration-150 ease-out hover:bg-light-blue hover:text-brand",
-                          item.primary ? "font-semibold text-brand" : "font-medium text-navy",
+                          item.primary ? "font-semibold text-navy" : "font-medium text-navy",
+                          isItemActive &&
+                            "border-brand/40 bg-light-blue/70 font-bold text-brand shadow-[inset_0_-2px_0_0_#2457A6]",
                         )}
                       >
                         {item.label}

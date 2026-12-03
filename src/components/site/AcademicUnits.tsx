@@ -29,16 +29,16 @@ export function AcademicUnits({ items }: { items?: UnitItem[] }) {
               <Link
                 key={unit.title}
                 to={unit.to}
-                className="group card-premium flex flex-col items-start gap-4 p-6 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-brand/40"
+                className="group card-premium flex h-full w-full flex-col items-start justify-start gap-4 p-5 sm:p-6 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-brand/40"
               >
-                <span className="grid size-11 place-items-center rounded-xl bg-light-blue text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-light-blue text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <div className="min-w-0">
-                  <h3 className="hyphens-none font-display text-base font-extrabold text-navy group-hover:text-brand">
+                <div className="w-full min-w-0">
+                  <h3 className="break-words font-display text-base font-extrabold text-navy group-hover:text-brand">
                     <AmpersandText>{unit.title}</AmpersandText>
                   </h3>
-                  <p className="mt-1 min-w-0 truncate text-sm leading-snug whitespace-nowrap text-muted-foreground">
+                  <p className="mt-1.5 w-full text-sm leading-relaxed text-muted-foreground break-words">
                     <AmpersandText>{unit.subtitle}</AmpersandText>
                   </p>
                 </div>

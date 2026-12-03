@@ -1,6 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdminWrite } from "@/server/cma/auth";
+import {
+  ADMISSIONS_APPLY_LABEL,
+  ADMISSIONS_INTRO,
+  ADMISSIONS_STRIP,
+  ADMISSIONS_TITLE,
+  ADMISSIONS_YEAR,
+  JKBOTE_APPLY_URL,
+} from "@/lib/admissions-data";
 
 const tokenSchema = z.object({ accessToken: z.string().min(1) });
 
@@ -9,10 +17,10 @@ function withAdmin<T extends z.ZodTypeAny>(payloadSchema: T) {
 }
 
 function withAdminId<T extends z.ZodTypeAny>(payloadSchema: T) {
-  return tokenSchema.extend({ id: z.string().uuid(), payload: payloadSchema });
+  return tokenSchema.extend({ id: z.string().min(1), payload: payloadSchema });
 }
 
-const idOnlySchema = tokenSchema.extend({ id: z.string().uuid() });
+const idOnlySchema = tokenSchema.extend({ id: z.string().min(1) });
 
 // ---------------------------------------------------------------------------
 // Notices
@@ -34,7 +42,11 @@ export const cmaCreateNotice = createServerFn({ method: "POST" })
   .validator(withAdmin(noticePayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("notices").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("notices")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -78,7 +90,11 @@ export const cmaCreateEvent = createServerFn({ method: "POST" })
   .validator(withAdmin(eventPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("events").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("events")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -145,7 +161,11 @@ export const cmaCreateDepartment = createServerFn({ method: "POST" })
   .validator(withAdmin(departmentPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("departments").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("departments")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -177,7 +197,7 @@ export const cmaDeleteDepartment = createServerFn({ method: "POST" })
 // Programs
 // ---------------------------------------------------------------------------
 const programPayload = z.object({
-  department_id: z.string().uuid().nullable().optional(),
+  department_id: z.string().nullable().optional(),
   name: z.string().min(1),
   dept_label: z.string().min(1),
   duration: z.string().default("3 Years"),
@@ -193,7 +213,11 @@ export const cmaCreateProgram = createServerFn({ method: "POST" })
   .validator(withAdmin(programPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("programs").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("programs")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -237,7 +261,11 @@ export const cmaCreateStat = createServerFn({ method: "POST" })
   .validator(withAdmin(statPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("institute_stats").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("institute_stats")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -277,7 +305,11 @@ export const cmaCreateSpotlight = createServerFn({ method: "POST" })
   .validator(withAdmin(spotlightPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("institute_spotlights").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("institute_spotlights")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -317,7 +349,11 @@ export const cmaCreateAcademicUnit = createServerFn({ method: "POST" })
   .validator(withAdmin(unitPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("academic_units").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("academic_units")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -356,7 +392,11 @@ export const cmaCreateHomeFaq = createServerFn({ method: "POST" })
   .validator(withAdmin(faqPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("home_faqs").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("home_faqs")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -408,16 +448,77 @@ const cyclePayload = z.object({
   is_active: z.boolean().default(true),
 });
 
+const updateCyclePayload = tokenSchema.extend({
+  id: z.string(),
+  payload: cyclePayload.partial(),
+});
+
 export const cmaUpdateAdmissionCycle = createServerFn({ method: "POST" })
-  .validator(withAdminId(cyclePayload.partial()))
+  .validator(updateCyclePayload)
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase
+    let targetId = data.id;
+    const isUuid =
+      targetId !== "active" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId);
+
+    if (!isUuid) {
+      const { data: existing } = await supabase
+        .from("admission_cycles")
+        .select("id")
+        .order("year", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (existing?.id) {
+        targetId = existing.id;
+      } else {
+        const { data: inserted, error: insertError } = await supabase
+          .from("admission_cycles")
+          .insert({
+            year: ADMISSIONS_YEAR,
+            title: ADMISSIONS_TITLE,
+            intro: ADMISSIONS_INTRO,
+            strip_text: ADMISSIONS_STRIP,
+            apply_url: JKBOTE_APPLY_URL,
+            apply_label: ADMISSIONS_APPLY_LABEL,
+            ...data.payload,
+          })
+          .select()
+          .single();
+        if (insertError) throw insertError;
+        return inserted;
+      }
+    }
+
+    let { data: row, error } = await supabase
       .from("admission_cycles")
       .update(data.payload)
-      .eq("id", data.id)
+      .eq("id", targetId)
       .select()
-      .single();
+      .maybeSingle();
+
+    if (!row) {
+      // Fallback: update latest cycle if targetId didn't match
+      const { data: latest } = await supabase
+        .from("admission_cycles")
+        .select("id")
+        .order("year", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latest?.id) {
+        const fallbackRes = await supabase
+          .from("admission_cycles")
+          .update(data.payload)
+          .eq("id", latest.id)
+          .select()
+          .maybeSingle();
+        row = fallbackRes.data;
+        error = fallbackRes.error;
+      }
+    }
+
     if (error) throw error;
     return row;
   });
@@ -434,7 +535,11 @@ export const cmaCreateAdmissionStep = createServerFn({ method: "POST" })
   .validator(withAdmin(stepPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("admission_steps").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("admission_steps")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -473,7 +578,11 @@ export const cmaCreateAdmissionDocument = createServerFn({ method: "POST" })
   .validator(withAdmin(docPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("admission_documents").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("admission_documents")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -512,7 +621,11 @@ export const cmaCreateAdmissionDate = createServerFn({ method: "POST" })
   .validator(withAdmin(datePayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("admission_dates").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("admission_dates")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -551,7 +664,11 @@ export const cmaCreateAdmissionFaq = createServerFn({ method: "POST" })
   .validator(withAdmin(admissionFaqPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("admission_faqs").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("admission_faqs")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -597,7 +714,11 @@ export const cmaCreateAdmissionProgramme = createServerFn({ method: "POST" })
   .validator(withAdmin(programmePayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("admission_programmes").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("admission_programmes")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });
@@ -663,7 +784,10 @@ export const cmaDeleteAdmissionEligibilityGroup = createServerFn({ method: "POST
   .validator(idOnlySchema)
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { error } = await supabase.from("admission_eligibility_groups").delete().eq("id", data.id);
+    const { error } = await supabase
+      .from("admission_eligibility_groups")
+      .delete()
+      .eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
@@ -720,7 +844,11 @@ export const cmaCreateExploreCard = createServerFn({ method: "POST" })
   .validator(withAdmin(exploreCardPayload))
   .handler(async ({ data }) => {
     const { supabase } = await requireAdminWrite(data.accessToken);
-    const { data: row, error } = await supabase.from("explore_cards").insert(data.payload).select().single();
+    const { data: row, error } = await supabase
+      .from("explore_cards")
+      .insert(data.payload)
+      .select()
+      .single();
     if (error) throw error;
     return row;
   });

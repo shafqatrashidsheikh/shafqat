@@ -475,6 +475,7 @@ export function VirtualOfficeDashboard({
         <OfficerResultSheet
           officerId={lastResult.officerId}
           accessToken={accessToken}
+          defaultDepartmentId={profile.department_id}
           summary={lastResult.summary}
           result={lastResult.result}
           onClose={() => setShowResult(false)}

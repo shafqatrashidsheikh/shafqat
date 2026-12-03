@@ -1,5 +1,6 @@
 import { fetchHeaderNav, fetchInstituteSettings, fetchNavLinks } from "@/server/cda/site-extended";
 import { fetchLiveJkboteNotices } from "@/server/cda/jkbote-notices";
+import { fetchAdmissionStatus } from "@/server/cda/content";
 import {
   INSTITUTE,
   HEADER_CTA_PILLS,
@@ -18,21 +19,79 @@ export type SiteChromeData = {
   headerNav: HeaderCtaPill[];
   navLinks: DbNavLink[];
   liveNotices: JkboteCachePayload | null;
+  isAdmissionOpen: boolean;
 };
 
-/** Prefer current official Academics menu — drop legacy Programmes/Departments split from CMS. */
-function normalizeHeaderNav(nav: HeaderCtaPill[]): HeaderCtaPill[] {
-  const academicsCanonical = HEADER_CTA_PILLS.find((p) => p.label === "Academics");
-  if (!academicsCanonical) return nav;
+/** Prefer current official Academics and About menus — ensures canonical options are present. */
+function normalizeHeaderNav(nav: HeaderCtaPill[], isAdmissionOpen = true): HeaderCtaPill[] {
+  let result = [...nav];
 
-  return nav.map((pill) => {
-    if (pill.label !== "Academics") return pill;
-    return {
-      ...pill,
-      to: academicsCanonical.to,
-      items: academicsCanonical.items.map((item) => ({ ...item })),
-    };
-  });
+  const aboutCanonical = HEADER_CTA_PILLS.find((p) => p.label === "About");
+  if (aboutCanonical) {
+    const existingIndex = result.findIndex((p) => p.label === "About");
+    if (existingIndex >= 0) {
+      result[existingIndex] = {
+        ...result[existingIndex],
+        to: aboutCanonical.to,
+        items: aboutCanonical.items.map((item) => ({ ...item })),
+      };
+    } else {
+      result.unshift(aboutCanonical);
+    }
+  }
+
+  const admissionsCanonical = HEADER_CTA_PILLS.find((p) => p.label === "Admissions");
+  if (admissionsCanonical) {
+    const existingIndex = result.findIndex((p) => p.label === "Admissions");
+    const baseItems = admissionsCanonical.items.map((item) => ({ ...item }));
+    const filteredItems = isAdmissionOpen
+      ? baseItems
+      : baseItems.filter((item) => item.action !== "apply-online" && item.label !== "Apply Now");
+
+    if (existingIndex >= 0) {
+      result[existingIndex] = {
+        ...result[existingIndex],
+        to: admissionsCanonical.to,
+        items: filteredItems,
+      };
+    } else {
+      result.push({
+        ...admissionsCanonical,
+        items: filteredItems,
+      });
+    }
+  }
+
+  const academicsCanonical = HEADER_CTA_PILLS.find((p) => p.label === "Academics");
+  if (academicsCanonical) {
+    result = result.map((pill) => {
+      if (pill.label !== "Academics") return pill;
+      return {
+        ...pill,
+        to: academicsCanonical.to,
+        items: academicsCanonical.items.map((item) => ({ ...item })),
+      };
+    });
+  }
+
+  if (!isAdmissionOpen) {
+    result = result.map((pill) => {
+      if (
+        pill.label === "Admissions" ||
+        pill.items.some((i) => i.action === "apply-online" || i.label === "Apply Now")
+      ) {
+        return {
+          ...pill,
+          items: pill.items.filter(
+            (item) => item.action !== "apply-online" && item.label !== "Apply Now",
+          ),
+        };
+      }
+      return pill;
+    });
+  }
+
+  return result;
 }
 
 function canonicalFooterGroup(
@@ -82,11 +141,12 @@ function utilityAsNavLinks(): DbNavLink[] {
 
 export async function loadSiteChrome(): Promise<SiteChromeData> {
   try {
-    const [institute, headerNav, navLinks, liveNotices] = await Promise.all([
+    const [institute, headerNav, navLinks, liveNotices, isAdmissionOpen] = await Promise.all([
       fetchInstituteSettings(),
       fetchHeaderNav(),
       fetchNavLinks(),
       fetchLiveJkboteNotices({ data: { limit: 20 } }).catch(() => null),
+      fetchAdmissionStatus().catch(() => true),
     ]);
 
     const resolvedNav = headerNav?.length ? headerNav : [...HEADER_CTA_PILLS];
@@ -94,16 +154,18 @@ export async function loadSiteChrome(): Promise<SiteChromeData> {
 
     return {
       institute: institute ?? INSTITUTE,
-      headerNav: normalizeHeaderNav(resolvedNav),
+      headerNav: normalizeHeaderNav(resolvedNav, isAdmissionOpen),
       navLinks: normalizeNavLinks(resolvedLinks),
       liveNotices,
+      isAdmissionOpen,
     };
   } catch {
     return {
       institute: INSTITUTE,
-      headerNav: [...HEADER_CTA_PILLS],
+      headerNav: normalizeHeaderNav([...HEADER_CTA_PILLS], true),
       navLinks: normalizeNavLinks(utilityAsNavLinks()),
       liveNotices: null,
+      isAdmissionOpen: true,
     };
   }
 }

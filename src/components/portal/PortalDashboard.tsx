@@ -67,6 +67,7 @@ export function PortalDashboard({
   const [loading, setLoading] = useState(true);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("all");
 
   const canApprove =
     profile.role === "principal" || profile.role === "admin" || profile.role === "hod" || profile.role === "staff";
@@ -177,9 +178,32 @@ export function PortalDashboard({
       ? [
           {
             key: "departments",
-            label: `Departments (${departments.length})`,
+            label:
+              selectedDepartmentId !== "all" && departments.find((d) => d.id === selectedDepartmentId)
+                ? `Departments (${departments.find((d) => d.id === selectedDepartmentId)?.name})`
+                : `Departments (${departments.length})`,
             active: tab === "departments",
             onClick: () => setTab("departments"),
+            dropdownItems: [
+              {
+                key: "all",
+                label: `All departments (${departments.length})`,
+                active: tab === "departments" && selectedDepartmentId === "all",
+                onClick: () => {
+                  setTab("departments");
+                  setSelectedDepartmentId("all");
+                },
+              },
+              ...departments.map((d) => ({
+                key: d.id,
+                label: d.name,
+                active: tab === "departments" && selectedDepartmentId === d.id,
+                onClick: () => {
+                  setTab("departments");
+                  setSelectedDepartmentId(d.id);
+                },
+              })),
+            ],
           },
         ]
       : []),
@@ -230,6 +254,8 @@ export function PortalDashboard({
       {message && <p className="mb-4 rounded-lg bg-light-blue p-3 text-sm text-navy">{message}</p>}
       {error && <p className="mb-4 rounded-lg border border-red/30 bg-red/5 p-3 text-sm text-red">{error}</p>}
 
+
+
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading portal data…</p>
       ) : (
@@ -243,92 +269,119 @@ export function PortalDashboard({
                   : "Students in your department waiting for approval."
               }
             >
-              {missingDepartment ? (
-                <p className="text-sm text-muted-foreground">Assign a department to your account to review students.</p>
-              ) : pending.length === 0 ? (
-                <div className="card-premium p-6">
-                  <p className="text-sm text-muted-foreground">No students awaiting approval in your scope.</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {pending.map((student) => (
-                    <div
-                      key={student.id}
-                      className="card-premium flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between"
-                    >
-                      <div>
-                        <p className="font-display font-bold text-navy">
-                          {student.full_name ?? "Unnamed student"}
-                        </p>
-                        <p className="mt-1 text-sm text-muted-foreground">{student.email}</p>
-                        <dl className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
-                          <div>
-                            <dt className="text-muted-foreground">Roll number</dt>
-                            <dd className="font-medium text-navy">{student.roll_number ?? "—"}</dd>
-                          </div>
-                          <div>
-                            <dt className="text-muted-foreground">Department</dt>
-                            <dd className="font-medium text-navy">{student.departments?.name ?? "—"}</dd>
-                          </div>
-                          {student.phone ? (
+              {(() => {
+                const selectedDept = departments.find((d) => d.id === selectedDepartmentId);
+                const filteredPending =
+                  isPrincipal && selectedDepartmentId !== "all"
+                    ? pending.filter((student) => {
+                        return (
+                          student.departments?.name === selectedDept?.name ||
+                          (student as { department_id?: string }).department_id === selectedDepartmentId
+                        );
+                      })
+                    : pending;
+
+                if (missingDepartment) {
+                  return (
+                    <p className="text-sm text-muted-foreground">
+                      Assign a department to your account to review students.
+                    </p>
+                  );
+                }
+
+                if (filteredPending.length === 0) {
+                  return (
+                    <div className="card-premium p-6">
+                      <p className="text-sm text-muted-foreground">
+                        {selectedDepartmentId !== "all"
+                          ? `No students awaiting approval in ${selectedDept?.name ?? "the selected department"}.`
+                          : "No students awaiting approval in your scope."}
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-4">
+                    {filteredPending.map((student) => (
+                      <div
+                        key={student.id}
+                        className="card-premium flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between"
+                      >
+                        <div>
+                          <p className="font-display font-bold text-navy">
+                            {student.full_name ?? "Unnamed student"}
+                          </p>
+                          <p className="mt-1 text-sm text-muted-foreground">{student.email}</p>
+                          <dl className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
                             <div>
-                              <dt className="text-muted-foreground">Phone</dt>
-                              <dd className="font-medium text-navy">{student.phone}</dd>
+                              <dt className="text-muted-foreground">Roll number</dt>
+                              <dd className="font-medium text-navy">{student.roll_number ?? "—"}</dd>
                             </div>
-                          ) : null}
-                        </dl>
-                      </div>
-                      <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[220px]">
-                        {rejectingId === student.id ? (
-                          <>
-                            <Label htmlFor={`reject-${student.id}`}>Rejection reason (optional)</Label>
-                            <Textarea
-                              id={`reject-${student.id}`}
-                              value={rejectReason}
-                              onChange={(e) => setRejectReason(e.target.value)}
-                              rows={3}
-                            />
-                            <div className="flex gap-2">
+                            <div>
+                              <dt className="text-muted-foreground">Department</dt>
+                              <dd className="font-medium text-navy">{student.departments?.name ?? "—"}</dd>
+                            </div>
+                            {student.phone ? (
+                              <div>
+                                <dt className="text-muted-foreground">Phone</dt>
+                                <dd className="font-medium text-navy">{student.phone}</dd>
+                              </div>
+                            ) : null}
+                          </dl>
+                        </div>
+                        <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[220px]">
+                          {rejectingId === student.id ? (
+                            <>
+                              <Label htmlFor={`reject-${student.id}`}>Rejection reason (optional)</Label>
+                              <Textarea
+                                id={`reject-${student.id}`}
+                                value={rejectReason}
+                                onChange={(e) => setRejectReason(e.target.value)}
+                                rows={3}
+                              />
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={busy}
+                                  onClick={() => handleReject(student.id)}
+                                >
+                                  Confirm reject
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    setRejectingId(null);
+                                    setRejectReason("");
+                                  }}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex flex-wrap gap-2">
+                              <Button size="sm" disabled={busy} onClick={() => handleApprove(student.id)}>
+                                Approve
+                              </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
                                 disabled={busy}
-                                onClick={() => handleReject(student.id)}
+                                onClick={() => setRejectingId(student.id)}
                               >
-                                Confirm reject
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  setRejectingId(null);
-                                  setRejectReason("");
-                                }}
-                              >
-                                Cancel
+                                Reject
                               </Button>
                             </div>
-                          </>
-                        ) : (
-                          <div className="flex flex-wrap gap-2">
-                            <Button size="sm" disabled={busy} onClick={() => handleApprove(student.id)}>
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={busy}
-                              onClick={() => setRejectingId(student.id)}
-                            >
-                              Reject
-                            </Button>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                );
+              })()}
             </PortalSection>
           )}
 
@@ -346,7 +399,10 @@ export function PortalDashboard({
               description="Linked to student onboarding and HOD assignments. Assign one HOD per department from Manage users."
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                {departments.map((department) => {
+                {(selectedDepartmentId === "all"
+                  ? departments
+                  : departments.filter((d) => d.id === selectedDepartmentId)
+                ).map((department) => {
                   const hod = hods.find((user) => user.department_id === department.id);
                   return (
                     <div key={department.id} className="card-premium p-4">

@@ -45,14 +45,17 @@ const PAGE_LABELS: Record<string, string> = {
 
 const SECTION_LABELS: Record<string, Record<string, string>> = {
   "/academics": {
-    programmes: "Diploma Programmes",
-    programs: "Diploma Programmes",
-    departments: "Diploma Programmes",
+    programmes: "Departments",
+    programs: "Departments",
+    departments: "Departments",
+    gallery: "Department Gallery",
+    "department-gallery": "Department Gallery",
     "labs-workshops": "Laboratories & Workshops",
   },
   "/admissions": {
     apply: "Apply",
-    "admission-overview": "Admission Information",
+    "admission-overview": "Diploma Courses",
+    "diploma-courses": "Diploma Courses",
     eligibility: "Eligibility",
     "application-process": "Application Process",
     "important-dates": "Important Dates",

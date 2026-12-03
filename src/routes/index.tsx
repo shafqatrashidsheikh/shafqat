@@ -19,6 +19,7 @@ import { useSubtleParallax } from "@/hooks/useSubtleParallax";
 import { navLinksByGroup } from "@/lib/loaders/site-chrome";
 import { loadHomepageData } from "@/lib/loaders/homepage";
 import { fetchPrincipalProfile } from "@/server/cda/site-extended";
+import { fetchAdmissionStatus } from "@/server/cda/content";
 import { cn } from "@/lib/utils";
 import { getRouteApi } from "@tanstack/react-router";
 
@@ -26,8 +27,12 @@ const rootRoute = getRouteApi("__root__");
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [homepage, principal] = await Promise.all([loadHomepageData(), fetchPrincipalProfile()]);
-    return { homepage, principal };
+    const [homepage, principal, isAdmissionOpen] = await Promise.all([
+      loadHomepageData(),
+      fetchPrincipalProfile(),
+      fetchAdmissionStatus().catch(() => false),
+    ]);
+    return { homepage, principal, isAdmissionOpen };
   },
   head: () => ({
     meta: [
@@ -51,8 +56,9 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { homepage, principal } = Route.useLoaderData();
+  const { homepage, principal, isAdmissionOpen: routeAdmissionOpen } = Route.useLoaderData();
   const siteChrome = rootRoute.useLoaderData();
+  const isAdmissionOpen = routeAdmissionOpen ?? siteChrome?.isAdmissionOpen ?? false;
   const utilityQuickLinks = navLinksByGroup(siteChrome.navLinks, "utility_strip");
   const heroImageRef = useRef<HTMLDivElement>(null);
   useSubtleParallax(heroImageRef);
@@ -122,10 +128,12 @@ function Home() {
               className="reveal mt-6 flex w-full max-w-lg flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap"
               style={{ "--reveal-delay": "270ms" } as CSSProperties}
             >
-              <ApplyOnlineButton className="btn-primary group w-full sm:w-auto">
-                Apply Now
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </ApplyOnlineButton>
+              {isAdmissionOpen && (
+                <ApplyOnlineButton className="btn-primary group w-full sm:w-auto">
+                  Apply Now
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </ApplyOnlineButton>
+              )}
               <Link to="/academics" className="btn-secondary w-full sm:w-auto">
                 Explore Programs
               </Link>

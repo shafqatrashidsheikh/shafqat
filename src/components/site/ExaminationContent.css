@@ -1,0 +1,141 @@
+/* Page-scoped styles for Examination & Results */
+
+.exam-dates-table-wrap {
+  container-type: inline-size;
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 80dvh);
+  border-radius: 1rem;
+}
+
+.exam-dates-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  --label-course: "Class / Course";
+  --label-date: "Date";
+  --label-status: "Status";
+}
+
+.exam-dates-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.exam-dates-table thead th {
+  background: linear-gradient(180deg, #1d4477 0%, #143056 100%);
+  color: var(--surface-white);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  padding: 1rem 1.25rem;
+  white-space: nowrap;
+}
+
+.exam-dates-table thead th:first-child {
+  border-top-left-radius: 0.875rem;
+  border-bottom-left-radius: 0.875rem;
+}
+
+.exam-dates-table thead th:last-child {
+  border-top-right-radius: 0.875rem;
+  border-bottom-right-radius: 0.875rem;
+}
+
+.exam-dates-table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.exam-dates-table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--light-blue) 75%, transparent);
+}
+
+.exam-dates-table tbody th,
+.exam-dates-table tbody td {
+  padding: 1.125rem 1.25rem;
+  border-bottom: 1px solid #cddaf0;
+  font-size: 0.9375rem;
+  vertical-align: middle;
+}
+
+.exam-dates-table tbody tr:last-child th,
+.exam-dates-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.exam-dates-table tbody th {
+  font-weight: 600;
+  text-align: left;
+  color: var(--deep-blue);
+}
+
+@container (width < 640px) {
+  .exam-dates-table-wrap {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .exam-dates-table,
+  .exam-dates-table thead,
+  .exam-dates-table tbody,
+  .exam-dates-table tr,
+  .exam-dates-table th,
+  .exam-dates-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .exam-dates-table thead {
+    display: none;
+  }
+
+  .exam-dates-table tbody {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .exam-dates-table tbody tr {
+    border: 1px solid #bfd0ec;
+    border-radius: 1rem;
+    background-color: var(--surface-white);
+    box-shadow: 0 4px 16px -8px rgb(23 54 93 / 0.14);
+    overflow: hidden;
+  }
+
+  .exam-dates-table tbody th {
+    position: static;
+    background-color: #eaf0fb;
+    border-bottom: 1px solid #cddaf0;
+    padding: 0.9375rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .exam-dates-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.875rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .exam-dates-table tbody td::before {
+    font-weight: 600;
+    color: #465d79;
+    flex-shrink: 0;
+  }
+
+  .exam-dates-table tbody td:nth-child(2)::before {
+    content: var(--label-course) ": ";
+  }
+
+  .exam-dates-table tbody td:nth-child(3)::before {
+    content: var(--label-date) ": ";
+  }
+
+  .exam-dates-table tbody td:nth-child(4)::before {
+    content: var(--label-status) ": ";
+  }
+}
