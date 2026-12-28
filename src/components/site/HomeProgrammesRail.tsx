@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { AmpersandText } from "@/components/site/AmpersandText";
+import { ControllableMarqueeRail } from "@/components/site/ControllableMarqueeRail";
 import { departmentDetailPath } from "@/lib/departments-data";
 
 export type ProgrammeRailItem = {
@@ -17,37 +17,6 @@ const PROGRAMMES_MARQUEE_PX_PER_SEC = 40;
 
 /** Homepage academics rail — official diploma programmes scrolling continuously. */
 export function HomeProgrammesRail({ programmes }: { programmes: ProgrammeRailItem[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    const track = trackRef.current;
-    if (!track) return;
-
-    const syncMarqueeSpeed = () => {
-      const loopDistance = track.scrollWidth / 2;
-      if (loopDistance <= 0) return;
-      const seconds = loopDistance / PROGRAMMES_MARQUEE_PX_PER_SEC;
-      track.style.setProperty("--explore-marquee-duration", `${seconds.toFixed(2)}s`);
-    };
-
-    syncMarqueeSpeed();
-    const ro = new ResizeObserver(syncMarqueeSpeed);
-    ro.observe(track);
-    window.addEventListener("load", syncMarqueeSpeed);
-
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("load", syncMarqueeSpeed);
-    };
-  }, [reducedMotion]);
-
   const loopProgrammes = [...programmes, ...programmes];
 
   return (
@@ -72,34 +41,19 @@ export function HomeProgrammesRail({ programmes }: { programmes: ProgrammeRailIt
           </p>
         </div>
 
-        {reducedMotion ? (
-          <div
-            role="region"
-            aria-label="Diploma programmes — horizontally scrollable list"
-            tabIndex={0}
-            className="explore-scroll mt-8 gap-5 pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
-          >
-            {programmes.map((programme) => (
-              <ProgrammeCard key={programme.slug} programme={programme} />
-            ))}
-          </div>
-        ) : (
-          <div
-            role="region"
-            aria-label="Diploma programmes — continuously scrolling list"
-            className="explore-marquee-viewport mt-8 w-full max-w-full min-w-0"
-          >
-            <div ref={trackRef} className="explore-marquee-track">
-              {loopProgrammes.map((programme, index) => (
-                <ProgrammeCard
-                  key={`${programme.slug}-${index}`}
-                  programme={programme}
-                  ariaHidden={index >= programmes.length}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+        <ControllableMarqueeRail
+          speedPxPerSec={PROGRAMMES_MARQUEE_PX_PER_SEC}
+          ariaLabel="Diploma programmes — continuously scrolling list"
+          className="mt-8"
+        >
+          {loopProgrammes.map((programme, index) => (
+            <ProgrammeCard
+              key={`${programme.slug}-${index}`}
+              programme={programme}
+              ariaHidden={index >= programmes.length}
+            />
+          ))}
+        </ControllableMarqueeRail>
       </div>
     </section>
   );

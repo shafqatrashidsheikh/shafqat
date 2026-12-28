@@ -1,33 +1,33 @@
 /**
- * Offline / connection copy — playful GPW campus tone.
+ * Offline / connection copy — official GPW Srinagar institutional tone.
  */
 
 export const CONNECTION_ERROR_TIPS = [
-  "Poke the Wi‑Fi (or reconnect)",
-  "Check modem / router lights",
-  "Switch airplane mode off",
-  "Try mobile data for a moment",
+  "Check that Wi‑Fi or mobile data is turned on",
+  "Verify router or modem connection lights",
+  "Make sure Airplane mode is switched off",
+  "Wait a moment and reload the page",
 ] as const;
 
 export const CONNECTION_ERROR_COPY = {
-  brand: "GPW Srinagar · Offline Lounge",
-  title: "Oops — the campus signal went for a chai break.",
-  body: "No stress. Stretch your fingers, dodge a few textbooks, and try again when the network wakes up.",
-  tryLabel: "Quick fixes",
+  brand: "Government Polytechnic for Women, Srinagar",
+  title: "No Internet Connection",
+  body: "We are unable to reach the institute portal right now. Please check your network connection and try again.",
+  tryLabel: "Troubleshooting steps",
   tips: CONNECTION_ERROR_TIPS,
-  retry: "Shake the signal",
-  home: "Escape to Home",
-  errorCode: "ERR_CAMPUS_SIGNAL_AWOL",
+  retry: "Try Again",
+  home: "Go to Homepage",
+  errorCode: "ERR_INTERNET_DISCONNECTED",
   gameHint: "Space / ↑ / tap to jump · collect ★ for bonus points",
-  gameTitle: "Campus Dash · Offline Arcade",
-  gameReady: "Tap or press Space — let’s dash!",
-  gameOver: "Ye textbook ne pakad liya!",
-  gameRetry: "Space / tap to dash again",
+  gameTitle: "Campus Dash · Offline Activity",
+  gameReady: "Tap or press Space to start",
+  gameOver: "Game over",
+  gameRetry: "Press Space or tap to play again",
   /** Legacy aliases */
   eyebrow: "GPW Srinagar",
   statusIndicator: "Offline",
-  statusLabel: "GPW Srinagar · Offline Lounge",
-  footerNote: "ERR_CAMPUS_SIGNAL_AWOL",
+  statusLabel: "No Connection · Offline",
+  footerNote: "ERR_INTERNET_DISCONNECTED",
 } as const;
 
 export const OFFLINE_FAIL_QUIPS = [

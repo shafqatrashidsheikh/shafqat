@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { KeepTogether, AmpersandText } from "@/components/site/AmpersandText";
+import { ControllableMarqueeRail } from "@/components/site/ControllableMarqueeRail";
 import { EXPLORE_CARDS, type ExploreCard } from "@/lib/explore-data";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ function FeatureCard({
           alt={card.imageAlt}
           width={1024}
           height={640}
+          draggable={false}
           loading={card.priority ? "eager" : "lazy"}
           fetchPriority={card.priority ? "high" : "auto"}
           decoding="async"
@@ -94,13 +96,8 @@ export function ExploreGPWSrinagar({
     (c) => admissionsEnabled || (c.id !== "admissions" && c.category?.toLowerCase() !== "admissions"),
   );
   const [headerVisible, setHeaderVisible] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setReducedMotion(reduced);
-
     const header = document.getElementById("explore-gpw-heading");
     if (!header) return;
 
@@ -113,30 +110,6 @@ export function ExploreGPWSrinagar({
     observer.observe(header);
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    const track = trackRef.current;
-    if (!track) return;
-
-    const syncMarqueeSpeed = () => {
-      const loopDistance = track.scrollWidth / 2;
-      if (loopDistance <= 0) return;
-      const seconds = loopDistance / EXPLORE_MARQUEE_PX_PER_SEC;
-      track.style.setProperty("--explore-marquee-duration", `${seconds.toFixed(2)}s`);
-    };
-
-    syncMarqueeSpeed();
-    const ro = new ResizeObserver(syncMarqueeSpeed);
-    ro.observe(track);
-    window.addEventListener("load", syncMarqueeSpeed);
-
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("load", syncMarqueeSpeed);
-    };
-  }, [reducedMotion]);
 
   const loopCards = [...visibleCards, ...visibleCards];
 
@@ -174,33 +147,19 @@ export function ExploreGPWSrinagar({
           </p>
         </div>
 
-        {reducedMotion ? (
-          <div
-            role="region"
-            aria-label="Explore GPW Srinagar — horizontally scrollable cards"
-            className="explore-scroll relative mt-10 gap-6 pb-2"
-          >
-            {cards.map((card) => (
-              <FeatureCard key={card.id} card={card} />
-            ))}
-          </div>
-        ) : (
-          <div
-            role="region"
-            aria-label="Explore GPW Srinagar — continuously scrolling cards"
-            className="explore-marquee-viewport relative mt-10 w-full max-w-full min-w-0"
-          >
-            <div ref={trackRef} className="explore-marquee-track">
-              {loopCards.map((card, index) => (
-                <FeatureCard
-                  key={`${card.id}-${index}`}
-                  card={card}
-                  ariaHidden={index >= cards.length}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+        <ControllableMarqueeRail
+          speedPxPerSec={EXPLORE_MARQUEE_PX_PER_SEC}
+          ariaLabel="Explore GPW Srinagar — continuously scrolling cards"
+          className="mt-10"
+        >
+          {loopCards.map((card, index) => (
+            <FeatureCard
+              key={`${card.id}-${index}`}
+              card={card}
+              ariaHidden={index >= visibleCards.length}
+            />
+          ))}
+        </ControllableMarqueeRail>
       </div>
     </section>
   );
