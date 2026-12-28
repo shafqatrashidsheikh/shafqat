@@ -19,7 +19,7 @@ type HeaderProps = {
 };
 
 const LOGO_SEAL_TEXT =
-  "Empowering women through quality technical education, practical learning and career-focused skills • ";
+  "Empowering women through quality technical education, practical learning and career-focused skills •";
 
 export function Header({ institute: _institute = INSTITUTE, headerNav }: HeaderProps) {
   const pills = headerNav ?? undefined;
@@ -67,14 +67,19 @@ export function Header({ institute: _institute = INSTITUTE, headerNav }: HeaderP
                   />
                 </defs>
                 <text className="header-brand-seal-orbit-text">
-                  <textPath href={`#${orbitPathId}`} startOffset="0%">
-                    {LOGO_SEAL_TEXT}
+                  <textPath
+                    href={`#${orbitPathId}`}
+                    startOffset="0%"
+                    textLength={408}
+                    lengthAdjust="spacing"
+                  >
+                    {LOGO_SEAL_TEXT.toUpperCase()}
                   </textPath>
                 </text>
               </svg>
             </span>
             <CollegeLogo variant={scrolled ? "header-compact" : "header"} priority />
-            <span className="sr-only">{LOGO_SEAL_TEXT.trim()}</span>
+            <span className="sr-only">{LOGO_SEAL_TEXT.replace(/\s*•$/, "")}</span>
           </div>
 
           {/* Institutional Typography — Name & Since 1986 in uniform color */}

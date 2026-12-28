@@ -12,7 +12,7 @@ export function renderErrorPage(nonce?: string | undefined): string {
     <meta charset="utf-8" />
     <title>${CONNECTION_ERROR_COPY.title} — ${CONNECTION_ERROR_COPY.brand}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fafafa" />
+    <meta name="theme-color" content="#d9e2f5" />
     <style>
       * { box-sizing: border-box; }
       html, body { margin: 0; min-height: 100%; }
@@ -21,41 +21,52 @@ export function renderErrorPage(nonce?: string | undefined): string {
         display: flex;
         justify-content: center;
         align-items: flex-start;
-        padding: 2.5rem 1.25rem 2rem;
+        padding: 2rem 1.25rem;
         overflow-x: hidden;
-        background: #fafafa;
-        color: #202124;
+        background: #d9e2f5;
+        color: #17365d;
         font: 400 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       }
-      @media (min-width: 640px) {
-        body { align-items: center; }
+      .wrap {
+        width: 100%;
+        max-width: 34rem;
+        margin: auto 0;
+        text-align: center;
+        background: #ffffff;
+        border: 1px solid #b8c9e3;
+        border-radius: 1.5rem;
+        padding: 2rem 1.75rem;
+        box-shadow: 0 18px 40px -18px rgba(23, 54, 93, 0.22);
       }
-      .wrap { width: 100%; max-width: 34rem; text-align: center; }
-      .scene { width: min(100%, 13.5rem); height: auto; margin: 0 auto; display: block; }
-      .brand { margin: 1.5rem 0 0; font-size: 12px; font-weight: 500; color: #5f6368; letter-spacing: 0.02em; }
+      .scene { width: min(100%, 13rem); height: auto; margin: 0 auto; display: block; }
+      .brand { margin: 1.25rem 0 0; font-size: 11px; font-weight: 700; color: #2457a6; letter-spacing: 0.1em; text-transform: uppercase; }
       h1 {
         margin: 0.5rem auto 0;
-        max-width: 22rem;
-        font-size: clamp(1.25rem, 3vw, 1.375rem);
-        font-weight: 400;
-        line-height: 1.3;
-        letter-spacing: -0.01em;
+        max-width: 24rem;
+        font-size: clamp(1.35rem, 3vw, 1.75rem);
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        color: #17365d;
       }
-      .body { margin: 0.5rem auto 0; max-width: 24rem; color: #5f6368; }
-      .tips { margin: 1.25rem auto 0; max-width: 24rem; text-align: left; }
-      .tips p { margin: 0; font-weight: 500; color: #202124; }
-      .tips ul { margin: 0.5rem 0 0; padding-left: 1.25rem; color: #5f6368; }
-      .tips li { margin: 0.35rem 0; }
-      .actions { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: center; }
+      .body { margin: 0.5rem auto 0; max-width: 26rem; color: #62748a; }
+      .tips { margin: 1.25rem auto 0; max-width: 26rem; text-align: left; background: #eaf0fa; border: 1px solid #b8c9e3; border-radius: 0.85rem; padding: 0.9rem 1.1rem; }
+      .tips p { margin: 0; font-size: 12px; font-weight: 700; color: #17365d; text-transform: uppercase; letter-spacing: 0.08em; }
+      .tips ul { margin: 0.45rem 0 0; padding-left: 1.2rem; color: #344b63; font-size: 13px; }
+      .tips li { margin: 0.3rem 0; }
+      .actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; }
       .try {
-        border: 0; background: transparent; color: #c5221f; font: inherit; font-weight: 700;
-        font-size: 0.9375rem; cursor: pointer; padding: 0.25rem 0.35rem;
+        border: 0; background: #2457a6; color: #ffffff; font: inherit; font-weight: 600;
+        font-size: 0.875rem; cursor: pointer; padding: 0.6rem 1.4rem; border-radius: 9999px;
       }
-      .try:hover { text-decoration: underline; text-underline-offset: 3px; }
-      .home { color: #1a73e8; font-weight: 500; text-decoration: none; }
-      .home:hover { text-decoration: underline; text-underline-offset: 2px; }
+      .try:hover { background: #17365d; }
+      .home {
+        color: #17365d; font-weight: 600; font-size: 0.875rem; text-decoration: none;
+        padding: 0.6rem 1.3rem; border-radius: 9999px; border: 1px solid #b8c9e3; background: #ffffff;
+      }
+      .home:hover { background: #eaf0fa; color: #2457a6; }
       .game {
-        margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid #e8eaed; text-align: left;
+        margin-top: 2rem; text-align: left;
       }
       .game-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
       .game-head span:first-child {
@@ -68,7 +79,6 @@ export function renderErrorPage(nonce?: string | undefined): string {
         touch-action: manipulation;
       }
       .hint { margin: 0.5rem 0 0; text-align: center; font-size: 12px; color: #80868b; }
-      .code { margin: 2rem 0 0; font: 400 12px/1 ui-monospace, monospace; letter-spacing: 0.04em; color: #80868b; }
     </style>
   </head>
   <body>
@@ -106,7 +116,6 @@ export function renderErrorPage(nonce?: string | undefined): string {
         <canvas id="dash" width="520" height="140" aria-label="Campus Dash"></canvas>
         <p class="hint">${CONNECTION_ERROR_COPY.gameHint}</p>
       </div>
-      <p class="code">${CONNECTION_ERROR_COPY.errorCode}</p>
     </div>
     <script${nonceAttr}>
       window.addEventListener("online", function () { location.reload(); });

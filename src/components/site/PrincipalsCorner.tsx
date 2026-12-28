@@ -16,8 +16,8 @@ function PrincipalPortrait({
     <div
       className={
         hoverScale
-          ? "overflow-hidden rounded-xl border border-border/80 bg-surface shadow-sm transition-transform duration-300 ease-out motion-safe:hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
-          : "overflow-hidden rounded-xl border border-border/80 bg-surface shadow-sm"
+          ? "overflow-hidden rounded-2xl shadow-raised transition-transform duration-300 ease-out motion-safe:hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
+          : "overflow-hidden rounded-2xl shadow-raised"
       }
     >
       <img
@@ -47,27 +47,51 @@ export function PrincipalsCorner({
     message: [...PRINCIPAL.message],
   },
 }: PrincipalsCornerProps) {
-  return (
-    <article className="card-premium flex min-w-0 flex-col p-7 lg:p-8" data-motion-from="right">
-      <p className="font-display text-xs font-semibold tracking-[0.2em] text-brand uppercase">
-        Principal&apos;s Corner
-      </p>
-      <h2 className="heading-section mt-3 font-display font-extrabold text-navy">
-        Message from the Principal
-      </h2>
+  const paragraphs =
+    principal.message.length > 0 ? principal.message : [principal.preview];
 
-      <div className="mt-5 flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-3 text-base leading-relaxed text-foreground">
-            {principal.preview}
-          </p>
-          <div className="mt-4 space-y-0.5">
-            <p className="font-display text-sm font-bold text-navy">{principal.name}</p>
-            <p className="text-sm font-medium text-foreground">{principal.role}</p>
+  return (
+    <article className="min-w-0 py-2" data-motion-from="up">
+      {/* Title first — full width above photo & message */}
+      <div>
+        <p className="font-display text-xs font-semibold tracking-[0.2em] text-brand uppercase">
+          Principal&apos;s Corner
+        </p>
+        <h2 className="heading-section mt-3 font-display font-extrabold text-navy">
+          Message from the Principal
+        </h2>
+      </div>
+
+      {/* Below title: Principal portrait (Left) + substantial real message (Right) */}
+      <div className="mt-7 flex min-w-0 flex-col gap-6 sm:flex-row sm:items-start sm:gap-9 lg:gap-12">
+        <figure className="mx-auto w-52 shrink-0 sm:mx-0 sm:w-56 md:w-60 lg:w-64">
+          <PrincipalPortrait
+            portrait={principal.portrait}
+            portraitAlt={principal.portraitAlt}
+            hoverScale
+          />
+        </figure>
+
+        <div className="min-w-0 flex-1 space-y-3.5">
+          {paragraphs.map((paragraph) => (
+            <p
+              key={paragraph.slice(0, 32)}
+              className="w-full max-w-none text-[15px] leading-[1.7] text-foreground sm:text-[16px]"
+            >
+              {paragraph}
+            </p>
+          ))}
+
+          <div className="pt-2 space-y-0.5">
+            <p className="font-display text-base font-bold text-navy">{principal.name}</p>
+            <p className="text-sm font-medium text-foreground/85">
+              {principal.role}, {principal.institute}
+            </p>
           </div>
+
           <Link
             to="/principal-message"
-            className="link-cta group mt-5 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            className="link-cta group inline-flex w-fit pt-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
             Read full message
             <ArrowRight
@@ -76,14 +100,6 @@ export function PrincipalsCorner({
             />
           </Link>
         </div>
-
-        <figure className="mx-auto w-28 shrink-0 sm:mx-0 sm:ml-auto sm:w-32 lg:w-36">
-          <PrincipalPortrait
-            portrait={principal.portrait}
-            portraitAlt={principal.portraitAlt}
-            hoverScale
-          />
-        </figure>
       </div>
     </article>
   );

@@ -20,6 +20,10 @@ import admissionsDesk from "@/assets/campus/admissions-desk.jpg";
 import libraryStudyTable from "@/assets/campus/library-study-table.jpg";
 import libraryReading from "@/assets/campus/library-reading.jpg";
 import libraryInterior from "@/assets/campus/library-interior.jpg";
+import hostelBlock1 from "@/assets/campus/hostel-block-1.jpg";
+import hostelBlock1Entrance from "@/assets/campus/hostel-block-1-entrance.jpg";
+import hostelBlock3 from "@/assets/campus/hostel-block-3.jpg";
+import hostelLawn from "@/assets/campus/hostel-lawn.jpg";
 
 export const CAMPUS_IMAGES = {
   collegeHero,
@@ -41,6 +45,10 @@ export const CAMPUS_IMAGES = {
   libraryStudyTable,
   libraryReading,
   libraryInterior,
+  hostelBlock1,
+  hostelBlock1Entrance,
+  hostelBlock3,
+  hostelLawn,
 } as const;
 
 export type CampusImageKey = keyof typeof CAMPUS_IMAGES;
