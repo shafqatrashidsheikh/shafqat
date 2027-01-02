@@ -132,7 +132,7 @@ function FacultyPage() {
       : ALL_DEPARTMENT_FACULTIES.filter((d) => d.departmentSlug === activeTab);
 
   return (
-    <div className="min-h-screen bg-[#F7F9FF] font-sans text-[#0E1E38] relative overflow-hidden">
+    <div className="min-h-screen bg-[#F7F9FF] font-sans text-[#0E1E38] relative overflow-x-clip">
       
       {/* 1. Hero Section with Cinematic Movable College Campus Background */}
       <section
@@ -148,25 +148,25 @@ function FacultyPage() {
           }}
           aria-hidden="true"
         >
-          {/* Central Architectural Portion Visible + Cinematic Ken Burns Slow Zoom/Pan, Fade-In & Soft Focus Blur */}
+          {/* Central Architectural Portion Visible + Cinematic Ken Burns Slow Zoom/Pan */}
           <div
             className="w-full h-full hero-college-bg animate-ken-burns scale-105"
             style={{
               backgroundImage: `url(${collegeHeroWinter})`,
-              filter: "blur(7px)",
+              filter: "blur(3px)",
             }}
           />
         </div>
 
-        {/* Soft, Transparent Gradient Overlay - Protects Text Readability while revealing central architectural building */}
+        {/* Balanced Gradient Overlay - Improves text contrast while keeping campus building clear */}
         <div
-          className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/60 to-white/40 pointer-events-none backdrop-blur-[1px]"
+          className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/75 to-white/45 pointer-events-none backdrop-blur-[0.5px]"
           aria-hidden="true"
         />
 
         {/* Seamless bottom fade into page background */}
         <div
-          className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#F7F9FF] to-transparent pointer-events-none"
+          className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#F7F9FF] to-transparent pointer-events-none"
           aria-hidden="true"
         />
 
@@ -186,7 +186,7 @@ function FacultyPage() {
           </svg>
         </div>
 
-        <div className="container-page relative z-10 py-12 sm:py-16 md:py-20">
+        <div className="container-page relative z-10 pt-10 pb-8 sm:pt-12 sm:pb-10 md:pt-14 md:pb-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-2xl space-y-4">
               
@@ -254,7 +254,7 @@ function FacultyPage() {
       </section>
 
       {/* Main Page Content */}
-      <main className="container-page py-8 sm:py-10 md:py-12 space-y-12 md:space-y-14">
+      <main className="container-page pt-5 pb-10 sm:pt-6 sm:pb-12 md:pt-7 md:pb-14 space-y-10 md:space-y-12">
         
         {/* 2. Faculty and Staff Section (immediately after Hero Section) */}
         <section aria-labelledby="faculty-roles" className="space-y-4">
@@ -274,32 +274,74 @@ function FacultyPage() {
             </p>
           </div>
 
-          <ul className="grid gap-4 sm:grid-cols-3">
-            {FACULTY_ROLE_GROUPS.map((group) => (
-              <li
-                key={group.title}
-                className="rounded-2xl border border-[#D5E1F5] bg-white p-5 sm:p-6 shadow-[0_2px_12px_rgba(16,45,112,0.04)] hover:shadow-md hover:border-[#7650B8]/30 transition-all"
-              >
-                <div className="flex size-10 items-center justify-center rounded-xl bg-[#EAF0FF] text-[#102D70] border border-[#D5E1F5] mb-3">
-                  {group.title.toLowerCase().includes("teaching") ? (
-                    <GraduationCap className="size-5 text-[#102D70]" />
-                  ) : group.title.toLowerCase().includes("technical") ? (
-                    <Building2 className="size-5 text-[#244BA0]" />
-                  ) : (
-                    <Users className="size-5 text-[#7650B8]" />
-                  )}
-                </div>
-                <h3 className="font-brand text-base sm:text-lg font-bold text-[#102D70]">{group.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#0E1E38] font-medium">
-                  {group.body}
-                </p>
-              </li>
-            ))}
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
+            {FACULTY_ROLE_GROUPS.map((group) => {
+              const titleLower = group.title.toLowerCase();
+              const isTeaching = titleLower.includes("teaching");
+              const isTechnical = titleLower.includes("technical");
+              const targetId = isTeaching || isTechnical
+                ? "department-directory-heading"
+                : "principal-leadership-section";
+              const actionLabel = isTeaching
+                ? "Browse faculty rosters"
+                : isTechnical
+                  ? "View technical staff"
+                  : "View leadership & office";
+
+              const handleCardClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+                e.preventDefault();
+                if (isTeaching || isTechnical) {
+                  setActiveTab("all");
+                }
+                const targetEl = document.getElementById(targetId);
+                targetEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+              };
+
+              return (
+                <li key={group.title} className="h-full min-w-0 [perspective:1000px]">
+                  <a
+                    href={`#${targetId}`}
+                    onClick={handleCardClick}
+                    className="group flex h-full min-w-0 flex-col justify-between rounded-2xl border border-[#CFDCF0] bg-white p-5 sm:p-6 shadow-[0_4px_0_0_#DCE6F5,0_8px_20px_-10px_rgba(16,45,112,0.12)] transition-all duration-300 ease-out transform-gpu hover:border-[#244BA0]/45 hover:shadow-[0_8px_0_0_#CEDBF0,0_18px_32px_-12px_rgba(16,45,112,0.2)] hover:[transform:perspective(1000px)_rotateX(1.5deg)_translateY(-5px)_scale(1.012)] motion-reduce:hover:[transform:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244BA0] focus-visible:ring-offset-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex size-11 items-center justify-center rounded-xl bg-[#EAF0FF] text-[#102D70] border border-[#D5E1F5] mb-3.5 transition-colors duration-200 group-hover:bg-[#102D70] group-hover:text-white group-hover:border-[#102D70]">
+                        {isTeaching ? (
+                          <GraduationCap className="size-5 text-[#102D70] transition-colors group-hover:text-white" aria-hidden="true" />
+                        ) : isTechnical ? (
+                          <Building2 className="size-5 text-[#244BA0] transition-colors group-hover:text-white" aria-hidden="true" />
+                        ) : (
+                          <Users className="size-5 text-[#7650B8] transition-colors group-hover:text-white" aria-hidden="true" />
+                        )}
+                      </div>
+                      <h3 className="font-brand text-base sm:text-lg font-bold text-[#102D70] break-words transition-colors group-hover:text-[#244BA0]">
+                        {group.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#0E1E38] font-medium break-words">
+                        {group.body}
+                      </p>
+                    </div>
+
+                    <span className="mt-4 inline-flex items-center gap-1.5 pt-3 border-t border-[#E5EDF9] text-xs font-semibold text-[#244BA0] group-hover:text-[#102D70] transition-colors">
+                      <span>{actionLabel}</span>
+                      <ArrowRight
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
         {/* 3. Principal / Leadership Section (immediately after Faculty and Staff) */}
-        <section aria-labelledby="principal-leadership-heading" className="space-y-3">
+        <section
+          id="principal-leadership-section"
+          aria-labelledby="principal-leadership-heading"
+          className="scroll-mt-24 space-y-3"
+        >
           {/* Header Strip matching the Department Section design */}
           <div className="relative overflow-hidden rounded-2xl bg-[#102D70] text-white px-5 sm:px-7 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm border border-[#102D70]">
             <div className="flex items-center gap-3 min-w-0">
@@ -374,9 +416,16 @@ function FacultyPage() {
           
           {/* Horizontal Department Navigation Tabs with Icons matching reference */}
           <div className="space-y-4">
-            <div className="text-center sm:text-left">
+            <div
+              id="department-directory-heading"
+              className="scroll-mt-24 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
+            >
               <p className="text-xs font-semibold uppercase tracking-wider text-[#7650B8]">
                 Select Department to View Faculty &amp; Staff
+              </p>
+              <p className="text-xs font-semibold text-[#334861]">
+                Showing {visibleDepartments.length}{" "}
+                {visibleDepartments.length === 1 ? "Department" : "Departments"}
               </p>
             </div>
 
@@ -430,36 +479,55 @@ function FacultyPage() {
           </div>
 
           {/* Institute Office Contact Card */}
-          <section aria-labelledby="faculty-office" className="rounded-2xl border border-[#D5E1F5] bg-white p-6 sm:p-7 shadow-[0_2px_12px_rgba(16,45,112,0.04)]">
-            <h2 id="faculty-office" className="font-brand text-lg font-bold text-[#102D70] sm:text-xl">
-              Institute Office &amp; Verification
-            </h2>
-            <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#0E1E38] font-medium">
-              For official correspondence, verification of faculty credentials, or department inquiries,
-              please reach out to the institute administrative office.
-            </p>
-            <ul className="mt-4 space-y-2 text-sm sm:text-base">
-              <li className="flex items-center gap-2 text-[#102D70]">
-                <Phone className="size-4 shrink-0 text-[#7650B8]" aria-hidden="true" />
-                <a href={`tel:${INSTITUTE.phone.replace(/-/g, "")}`} className="hover:text-[#7650B8] font-medium">
-                  {INSTITUTE.phone}
-                </a>
-              </li>
-              <li className="flex items-center gap-2 text-[#102D70]">
-                <Mail className="size-4 shrink-0 text-[#7650B8]" aria-hidden="true" />
-                <a href={`mailto:${INSTITUTE.email}`} className="hover:text-[#7650B8] font-medium break-all">
-                  {INSTITUTE.email}
-                </a>
-              </li>
-            </ul>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link to="/contact" className={`${FACULTY_BTN_PRIMARY} w-full sm:w-auto`}>
-                <span>Contact Office</span>
-                <ArrowRight className="size-4" />
-              </Link>
-              <Link to="/academics" className={`${FACULTY_BTN_SECONDARY} w-full sm:w-auto`}>
-                Explore Diploma Programmes
-              </Link>
+          <section
+            aria-labelledby="faculty-office"
+            className="rounded-2xl border border-[#D5E1F5] bg-white p-6 sm:p-7 shadow-[0_4px_20px_rgba(16,45,112,0.05)]"
+          >
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0 space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#D5E1F5] bg-[#EAF0FF] text-[#102D70]">
+                    <Building2 className="size-5" aria-hidden="true" />
+                  </div>
+                  <h2 id="faculty-office" className="font-brand text-lg font-bold text-[#102D70] sm:text-xl">
+                    Institute Office &amp; Verification
+                  </h2>
+                </div>
+                <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[#0E1E38] font-medium">
+                  For official correspondence, verification of faculty credentials, or department inquiries,
+                  please reach out to the institute administrative office.
+                </p>
+                <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm sm:text-base">
+                  <li className="flex items-center gap-2 text-[#102D70]">
+                    <Phone className="size-4 shrink-0 text-[#7650B8]" aria-hidden="true" />
+                    <a
+                      href={`tel:${INSTITUTE.phone.replace(/-/g, "")}`}
+                      className="font-semibold hover:text-[#7650B8] transition-colors"
+                    >
+                      {INSTITUTE.phone}
+                    </a>
+                  </li>
+                  <li className="flex items-center gap-2 text-[#102D70]">
+                    <Mail className="size-4 shrink-0 text-[#7650B8]" aria-hidden="true" />
+                    <a
+                      href={`mailto:${INSTITUTE.email}`}
+                      className="font-semibold hover:text-[#7650B8] transition-colors break-all"
+                    >
+                      {INSTITUTE.email}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+                <Link to="/contact" className={`${FACULTY_BTN_PRIMARY} w-full sm:w-auto`}>
+                  <span>Contact Office</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <Link to="/academics" className={`${FACULTY_BTN_SECONDARY} w-full sm:w-auto`}>
+                  Explore Diploma Programmes
+                </Link>
+              </div>
             </div>
           </section>
         </section>

@@ -617,7 +617,7 @@ function FacultyProfileCard({
   tableSchema: TableSchemaType;
 }) {
   return (
-    <article className="group flex flex-col justify-between rounded-xl border border-[#E5EDF9] bg-white p-4 shadow-2xs hover:shadow-md hover:border-[#7650B8]/40 -translate-y-0.5 transition-all duration-200 h-full font-sans">
+    <article className="group flex flex-col justify-between rounded-xl border border-[#D5E1F5] bg-white p-4 sm:p-5 shadow-2xs hover:-translate-y-1 hover:shadow-[0_10px_24px_-8px_rgba(16,45,112,0.16)] hover:border-[#244BA0]/35 motion-reduce:hover:translate-y-0 transition-all duration-200 h-full font-sans">
       <div>
         {/* Top: Avatar and Experience badge */}
         <div className="flex items-center justify-between gap-2">
@@ -698,7 +698,7 @@ function NonTeachingStaffCard({
   const initials = getInitials(staff.name);
 
   return (
-    <article className="flex items-start sm:items-center justify-between gap-4 rounded-xl border border-[#E5EDF9] bg-white p-4 shadow-2xs hover:shadow-md hover:border-[#7650B8]/40 transition-all duration-200 font-sans">
+    <article className="flex items-start sm:items-center justify-between gap-4 rounded-xl border border-[#D5E1F5] bg-white p-4 shadow-2xs hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-8px_rgba(16,45,112,0.14)] hover:border-[#244BA0]/35 motion-reduce:hover:translate-y-0 transition-all duration-200 font-sans">
       <div className="flex items-start sm:items-center gap-3.5 min-w-0">
         {staff.profileImage ? (
           <img
@@ -766,7 +766,7 @@ export function DepartmentFacultyStaffSection({
       {!idPrefix ? <span id="faculty-staff" className="scroll-mt-24 block" aria-hidden="true" /> : null}
 
       {/* Unified Department Card Container matching Reference Design */}
-      <div className="rounded-2xl border border-[#D5E1F5] bg-white shadow-[0_4px_24px_rgba(16,45,112,0.06)] overflow-hidden transition-all duration-300">
+      <div className="rounded-2xl border border-[#D5E1F5] bg-white shadow-[0_4px_24px_rgba(16,45,112,0.06)] hover:shadow-[0_10px_30px_rgba(16,45,112,0.09)] overflow-hidden transition-all duration-300">
         
         {/* 0. Department Header Strip - Dark Navy Blue #102D70 */}
         <div className="relative overflow-hidden bg-[#102D70] text-white px-5 sm:px-7 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -904,8 +904,9 @@ export function DepartmentFacultyStaffSection({
             <div className="flex items-center rounded-full bg-[#EAF0FF] p-1 border border-[#B8C9E3] self-start sm:self-auto">
               <button
                 type="button"
+                aria-pressed={viewMode === "profiles"}
                 onClick={() => setViewMode("profiles")}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244BA0] focus-visible:ring-offset-1 ${
                   viewMode === "profiles"
                     ? "bg-[#102D70] text-white shadow-xs"
                     : "text-[#0E1E38] hover:text-[#102D70]"
@@ -917,8 +918,9 @@ export function DepartmentFacultyStaffSection({
               </button>
               <button
                 type="button"
+                aria-pressed={viewMode === "table"}
                 onClick={() => setViewMode("table")}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244BA0] focus-visible:ring-offset-1 ${
                   viewMode === "table"
                     ? "bg-[#102D70] text-white shadow-xs"
                     : "text-[#0E1E38] hover:text-[#102D70]"
@@ -937,8 +939,8 @@ export function DepartmentFacultyStaffSection({
           <div className="p-6 sm:p-7">
             {visibleFaculty.length > 0 ? (
               viewMode === "profiles" ? (
-                /* Responsive Faculty Cards Grid: 1 col mobile -> 2 col sm -> 3 col tablet/laptop -> 5 col xl desktop */
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                /* Responsive Faculty Cards Grid: 1 col mobile -> 2 col sm -> 3 col tablet/laptop -> 4 col xl desktop */
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                   {visibleFaculty.map((member) => (
                     <FacultyProfileCard
                       key={member.sNo}
