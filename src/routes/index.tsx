@@ -11,6 +11,7 @@ import { HomeProgrammesRail } from "@/components/site/HomeProgrammesRail";
 import { HeroImageCarousel } from "@/components/site/HeroImageCarousel";
 import { HeroNotifications } from "@/components/site/HeroNotifications";
 import { ImportantAnnouncements } from "@/components/site/ImportantAnnouncements";
+import { HomeInformationHighlights } from "@/components/site/HomeInformationHighlights";
 import { NewsAndEvents } from "@/components/site/NewsAndEvents";
 import { CAMPUS_FACILITIES } from "@/lib/campus-data";
 import { GPW_DEPARTMENTS } from "@/lib/departments-data";
@@ -153,15 +154,13 @@ function Home() {
       </section>
 
       <ImportantAnnouncements items={homepage.announcements} quickLinks={utilityQuickLinks} />
+      <HomeInformationHighlights />
 
       {/* ABOUT + PRINCIPAL'S CORNER */}
       <section className="section-misty section-y !pt-0 !pb-8 md:!pb-10 lg:!pb-10">
         <div className="container-page space-y-12 lg:space-y-14">
-          <div className="grid items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
-            <article
-              className="card-premium flex min-w-0 flex-col p-7 lg:p-8"
-              data-motion-from="left"
-            >
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+            <article className="flex min-w-0 flex-col" data-motion-from="left">
               <p className="font-display text-xs font-semibold tracking-[0.2em] text-brand uppercase">
                 {about?.eyebrow ?? "About GPW Srinagar"}
               </p>
@@ -187,12 +186,12 @@ function Home() {
             <PrincipalsCorner principal={principal} />
           </div>
 
-          <div>
-            <SectionHead eyebrow="At a Glance" title="Institutional overview" />
-            <div className="mt-8 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          <div className="border-t border-border/60 pt-10 lg:pt-12">
+            <SectionHead eyebrow="At a Glance" title="Institutional Overview" />
+            <div className="mt-8 grid grid-cols-2 gap-6 sm:gap-8 lg:grid-cols-4">
               {stats.map((s) => (
-                <div key={s.label} className="card-premium p-5 sm:p-6">
-                  <p className="font-display text-[clamp(1.35rem,4vw,1.875rem)] font-extrabold tabular-nums text-brand sm:text-3xl">
+                <div key={s.label} className="min-w-0">
+                  <p className="font-display text-3xl font-extrabold tabular-nums text-brand sm:text-4xl">
                     {s.prefix}
                     <Counter value={s.value} suffix={s.suffix ?? ""} />
                   </p>
@@ -221,14 +220,14 @@ function Home() {
       {/* FACILITIES / CAMPUS */}
       <section className="section-misty overflow-x-clip section-y !pt-0">
         <div className="container-page min-w-0">
-          <SectionHead eyebrow="Campus" title="Laboratories, workshops and facilities" />
+          <SectionHead eyebrow="Campus" title="Laboratories, Workshops and Facilities" />
           <HomeFacilitiesRail facilities={campusFacilities} />
           <div className="mt-8 flex justify-center">
             <Link
               to="/campus"
               className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
-              Explore campus
+              Explore Campus
             </Link>
           </div>
         </div>
@@ -238,10 +237,7 @@ function Home() {
       {admissionsEnabled && (
         <section className="section-misty section-y !pt-0">
           <div className="container-page">
-            <div
-              className="card-premium mx-auto max-w-3xl p-8 text-center lg:p-10"
-              data-motion-from="up"
-            >
+            <div className="mx-auto max-w-3xl py-4 text-center" data-motion-from="up">
               <SectionHead
                 eyebrow={admissionsCta?.eyebrow ?? "Admissions"}
                 title={admissionsCta?.title ?? "Start Your Journey at GPW Srinagar"}
@@ -269,28 +265,28 @@ function Home() {
 
       {/* STUDENT LIFE + PLACEMENT */}
       <section className="section-misty section-y !pt-0">
-        <div className="container-page grid items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
+        <div className="container-page grid gap-10 lg:grid-cols-2 lg:gap-14">
           <PathwayCard
             icon={Users}
             eyebrow={studentLife?.eyebrow ?? "Student Life"}
-            title={studentLife?.title ?? "Campus activities and learning beyond class"}
+            title={studentLife?.title ?? "Campus Activities and Learning Beyond Class"}
             body={
               studentLife?.body ??
               "Technical activities, workshops and campus events that support practical learning and student engagement."
             }
-            ctaLabel={studentLife?.cta_label ?? "Explore student life"}
+            ctaLabel={studentLife?.cta_label ?? "Explore Student Life"}
             ctaHref={studentLife?.cta_href ?? "/campus"}
             motion="left"
           />
           <PathwayCard
             icon={BriefcaseBusiness}
             eyebrow={placement?.eyebrow ?? "Placement & Careers"}
-            title={placement?.title ?? "From classroom to career"}
+            title={placement?.title ?? "From Classroom to Career"}
             body={
               placement?.body ??
               "The Training & Placement Cell supports students with skill training, internships, career counselling and recruitment opportunities."
             }
-            ctaLabel={placement?.cta_label ?? "View placement details"}
+            ctaLabel={placement?.cta_label ?? "View Placement Details"}
             ctaHref={placement?.cta_href ?? "/placements"}
             motion="right"
           />
@@ -322,20 +318,20 @@ function PathwayCard({
 }) {
   return (
     <article
-      className="card-premium group flex min-w-0 flex-col p-6 transition-[border-color,box-shadow] duration-300 hover:border-brand/35 hover:shadow-raised sm:p-7 lg:p-8"
+      className="group flex min-w-0 flex-col"
       data-motion-from={motion}
     >
-      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-light-blue text-brand transition-[background-color,color] duration-300 group-hover:bg-brand group-hover:text-white">
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-light-blue text-brand transition-colors duration-200 group-hover:bg-brand group-hover:text-white">
         <Icon className="size-5" aria-hidden="true" />
       </span>
 
-      <p className="mt-5 font-display text-xs font-semibold tracking-[0.2em] text-brand uppercase">
+      <p className="mt-4 font-display text-xs font-semibold tracking-[0.2em] text-brand uppercase">
         {eyebrow}
       </p>
       <h2 className="heading-section mt-2.5 min-w-0 hyphens-none font-display font-extrabold text-balance text-navy">
         {title}
       </h2>
-      <p className="mt-3.5 flex-1 text-base leading-relaxed text-muted-foreground">{body}</p>
+      <p className="mt-3 flex-1 text-base leading-relaxed text-muted-foreground">{body}</p>
 
       <Link
         to={ctaHref}

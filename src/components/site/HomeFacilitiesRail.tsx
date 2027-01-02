@@ -102,7 +102,7 @@ function FacilityCard({
         {facility.description}
       </p>
       <p className="mt-4 w-fit rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
-        Bemina campus
+        Bemina Campus
       </p>
       <Link
         to={href as "/"}

@@ -3,35 +3,6 @@ import { ArrowRight } from "lucide-react";
 import { PRINCIPAL } from "@/lib/principal-data";
 import type { PrincipalContent } from "@/components/site/PrincipalMessageContent";
 
-function PrincipalPortrait({
-  portrait,
-  portraitAlt,
-  hoverScale = false,
-}: {
-  portrait: string;
-  portraitAlt: string;
-  hoverScale?: boolean;
-}) {
-  return (
-    <div
-      className={
-        hoverScale
-          ? "overflow-hidden rounded-xl border border-border/80 bg-surface shadow-sm transition-transform duration-300 ease-out motion-safe:hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
-          : "overflow-hidden rounded-xl border border-border/80 bg-surface shadow-sm"
-      }
-    >
-      <img
-        src={portrait}
-        alt={portraitAlt}
-        width={640}
-        height={800}
-        loading="lazy"
-        className="aspect-[4/5] w-full object-cover object-[center_18%]"
-      />
-    </div>
-  );
-}
-
 type PrincipalsCornerProps = {
   principal?: PrincipalContent;
 };
@@ -48,42 +19,50 @@ export function PrincipalsCorner({
   },
 }: PrincipalsCornerProps) {
   return (
-    <article className="card-premium flex min-w-0 flex-col p-7 lg:p-8" data-motion-from="right">
+    <article className="flex min-w-0 flex-col" data-motion-from="right">
       <p className="font-display text-xs font-semibold tracking-[0.2em] text-brand uppercase">
         Principal&apos;s Corner
       </p>
       <h2 className="heading-section mt-3 font-display font-extrabold text-navy">
-        Message from the Principal
+        Message From The Principal
       </h2>
 
-      <div className="mt-5 flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-3 text-base leading-relaxed text-foreground">
-            {principal.preview}
-          </p>
-          <div className="mt-4 space-y-0.5">
-            <p className="font-display text-sm font-bold text-navy">{principal.name}</p>
-            <p className="text-sm font-medium text-foreground">{principal.role}</p>
+      <div className="mt-6 flex min-w-0 flex-1 flex-col justify-between">
+        <div className="flex flex-col gap-5 min-[480px]:flex-row min-[480px]:items-start sm:gap-6 lg:gap-7">
+          <img
+            src={principal.portrait}
+            alt={principal.portraitAlt}
+            width={640}
+            height={800}
+            loading="lazy"
+            className="aspect-[4/5] w-28 shrink-0 rounded-2xl object-cover object-[center_18%] shadow-xs sm:w-36 lg:w-40 xl:w-44"
+          />
+
+          <div className="min-w-0 flex-1">
+            <blockquote className="text-base leading-relaxed text-foreground">
+              &ldquo;{principal.preview}&rdquo;
+            </blockquote>
+            <div className="mt-4 space-y-0.5">
+              <p className="font-display text-sm font-bold text-navy sm:text-base">
+                {principal.name}
+              </p>
+              <p className="text-sm font-medium text-muted-foreground">
+                {principal.role}, GPW Srinagar
+              </p>
+            </div>
           </div>
-          <Link
-            to="/principal-message"
-            className="link-cta group mt-5 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-          >
-            Read full message
-            <ArrowRight
-              className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
         </div>
 
-        <figure className="mx-auto w-28 shrink-0 sm:mx-0 sm:ml-auto sm:w-32 lg:w-36">
-          <PrincipalPortrait
-            portrait={principal.portrait}
-            portraitAlt={principal.portraitAlt}
-            hoverScale
+        <Link
+          to="/principal-message"
+          className="link-cta group mt-6 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+        >
+          Read Full Message
+          <ArrowRight
+            className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+            aria-hidden="true"
           />
-        </figure>
+        </Link>
       </div>
     </article>
   );

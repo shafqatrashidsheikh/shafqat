@@ -12,13 +12,7 @@ const ANNOUNCEMENT_SCROLL_PX_PER_SEC = 26;
 
 type AnnouncementItem = { tag: string; date: string; title: string };
 
-function AnnouncementRow({
-  item,
-  ariaHidden,
-}: {
-  item: AnnouncementItem;
-  ariaHidden?: boolean;
-}) {
+function AnnouncementRow({ item, ariaHidden }: { item: AnnouncementItem; ariaHidden?: boolean }) {
   return (
     <Link
       to="/updates/notices"
@@ -139,7 +133,10 @@ export function ImportantAnnouncements({
   return (
     <section aria-label="Important announcements" className="section-misty">
       <div className="container-page pb-10 lg:pb-12">
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface-white shadow-soft" data-motion-from="up">
+        <div
+          className="overflow-hidden rounded-2xl border border-border bg-surface-white shadow-soft"
+          data-motion-from="up"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-light-blue/70 px-4 py-4 sm:px-6">
             <div className="flex items-center gap-2.5">
               <span className="grid size-8 place-items-center rounded-full bg-brand/10 text-brand">
@@ -149,7 +146,7 @@ export function ImportantAnnouncements({
                 <h2 className="font-display text-base font-extrabold text-navy sm:text-lg">
                   Important Announcements
                 </h2>
-                <p className="text-xs text-muted-foreground">Official notices and circulars</p>
+                <p className="text-xs text-muted-foreground">Official Notices and Circulars</p>
                 <nav
                   aria-label="Notice quick links"
                   className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs"
@@ -173,7 +170,7 @@ export function ImportantAnnouncements({
               </div>
             </div>
             <Link to="/updates/news" className="link-cta shrink-0 text-sm">
-              View all
+              View All
               <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -189,10 +186,7 @@ export function ImportantAnnouncements({
             aria-live={shouldAnimate ? "off" : undefined}
           >
             {showTicker ? (
-              <div
-                ref={trackRef}
-                className={cn(shouldAnimate && "announcement-vertical-track")}
-              >
+              <div ref={trackRef} className={cn(shouldAnimate && "announcement-vertical-track")}>
                 <AnnouncementList
                   items={list}
                   duplicateForLoop={shouldAnimate}

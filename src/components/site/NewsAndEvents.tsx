@@ -20,7 +20,7 @@ export function NewsAndEvents({ events }: { events?: CampusEvent[] }) {
             id="home-events-heading"
             className="heading-section mt-3 font-display font-extrabold text-navy"
           >
-            Institutional activities
+            Institutional Activities
           </h2>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
             Industry collaborations, workshops and campus activities reported for Government
@@ -41,7 +41,7 @@ export function NewsAndEvents({ events }: { events?: CampusEvent[] }) {
 
         <div className="mt-8 flex justify-center" data-motion-from="up">
           <Link to="/updates/events" className="btn-primary">
-            All events
+            All Events
           </Link>
         </div>
       </div>
@@ -63,9 +63,9 @@ function FeaturedEvent({ event, spanFull }: { event: CampusEvent; spanFull: bool
         <DateBlock date={event.date} />
 
         <div className="min-w-0 flex-1">
-            <h3 className="min-w-0 hyphens-none font-display text-xl font-extrabold leading-snug text-navy sm:text-2xl">
-              <AmpersandText>{event.title}</AmpersandText>
-            </h3>
+          <h3 className="min-w-0 hyphens-none font-display text-xl font-extrabold leading-snug text-navy sm:text-2xl">
+            <AmpersandText>{event.title}</AmpersandText>
+          </h3>
 
           <p className="mt-2.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPin className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
@@ -132,7 +132,9 @@ function DateBlock({ date }: { date: string }) {
       <div className="grid min-w-[3.75rem] place-items-center rounded-2xl border border-border/80 bg-light-blue px-2.5 py-2.5 text-brand sm:min-w-[4.5rem] sm:px-3 sm:py-3">
         {parts.length === 3 && day && month && year ? (
           <>
-            <span className="font-display text-2xl font-extrabold leading-none text-navy">{day}</span>
+            <span className="font-display text-2xl font-extrabold leading-none text-navy">
+              {day}
+            </span>
             <span className="mt-1 text-[11px] font-bold tracking-[0.14em] uppercase">{month}</span>
             <span className="text-[11px] font-medium text-muted-foreground">{year}</span>
           </>
@@ -148,15 +150,7 @@ function DateBlock({ date }: { date: string }) {
   );
 }
 
-function SourceLink({
-  label,
-  url,
-  className,
-}: {
-  label: string;
-  url: string;
-  className?: string;
-}) {
+function SourceLink({ label, url, className }: { label: string; url: string; className?: string }) {
   const href = safeHref(url);
   if (!href) return null;
 
