@@ -142,6 +142,7 @@ export function buildTourismFacultyReply(): string {
 
 - **Head of Department:** ${hod.name} (${hod.designation})
   - Contact: ${hod.contact}
+  - Email: ${hod.email}
 - **Faculty Members:** ${facultyNames}
 
 You can view complete details under the [Travel & Tourism Department Page](/academics/departments/travel-tourism#faculty-information).`;
@@ -182,7 +183,7 @@ FACULTY_OFFICIAL_SOURCES (use these — do not invent names from general knowled
 - OMCA HOD: ${OMCA_FACULTY_STAFF.hod.name} (${OMCA_FACULTY_STAFF.hod.designation}), Phone: ${OMCA_FACULTY_STAFF.hod.contact}, Email: ${OMCA_FACULTY_STAFF.hod.email}
 - Textile Technology HOD: ${TEXTILE_FACULTY_STAFF.hod.name} (${TEXTILE_FACULTY_STAFF.hod.designation}), Phone: ${TEXTILE_FACULTY_STAFF.hod.contact}, Email: ${TEXTILE_FACULTY_STAFF.hod.email}
 - Garment Technology HOD: ${GARMENT_FACULTY_STAFF.hod.name} (${GARMENT_FACULTY_STAFF.hod.designation}), Phone: ${GARMENT_FACULTY_STAFF.hod.contact}, Email: ${GARMENT_FACULTY_STAFF.hod.email}
-- Travel & Tourism HOD: ${TRAVEL_TOURISM_FACULTY_STAFF.hod.name} (${TRAVEL_TOURISM_FACULTY_STAFF.hod.designation}), Phone: ${TRAVEL_TOURISM_FACULTY_STAFF.hod.contact}
+- Travel & Tourism HOD: ${TRAVEL_TOURISM_FACULTY_STAFF.hod.name} (${TRAVEL_TOURISM_FACULTY_STAFF.hod.designation}), Phone: ${TRAVEL_TOURISM_FACULTY_STAFF.hod.contact}, Email: ${TRAVEL_TOURISM_FACULTY_STAFF.hod.email}
 - Food Technology HOD: ${FOOD_TECH_FACULTY_STAFF.hod.name} (${FOOD_TECH_FACULTY_STAFF.hod.designation}), Phone: ${FOOD_TECH_FACULTY_STAFF.hod.contact}, Email: ${FOOD_TECH_FACULTY_STAFF.hod.email}
 - Verified JKBOTE / institute contacts:
 ${people || "- (none beyond Principal)"}
@@ -190,25 +191,24 @@ ${people || "- (none beyond Principal)"}
 - JKBOTE intake: https://admission.jkbote.ac.in/intake.html
 - ${FACULTY_DIRECTORY_NOTE}
 
-${
-  cseAsk
-    ? `USER ASKED ABOUT CSE / COMPUTER ENGINEERING FACULTY OR HOD:
+${cseAsk
+      ? `USER ASKED ABOUT CSE / COMPUTER ENGINEERING FACULTY OR HOD:
 - Answer with Er. Roshan Ara as In Charge / Head of Department (Contact: 9858411446, Email: roshaanara@gmail.com).`
-    : omcaAsk
-      ? `USER ASKED ABOUT OMCA / OFFICE MANAGEMENT FACULTY OR HOD:
+      : omcaAsk
+        ? `USER ASKED ABOUT OMCA / OFFICE MANAGEMENT FACULTY OR HOD:
 - Answer with Shabina Nazir as Head of Department (Contact: +91 88250 60365, Email: shabinabasu@gmail.com).`
-      : textileAsk
-        ? `USER ASKED ABOUT TEXTILE TECHNOLOGY FACULTY OR HOD:
-- Answer with Harish Chander as Head of Department (Contact: +91 7006446534, Email: harishch@outlook.com).`
-        : garmentAsk
-          ? `USER ASKED ABOUT GARMENT TECHNOLOGY FACULTY OR HOD:
+        : textileAsk
+          ? `USER ASKED ABOUT TEXTILE TECHNOLOGY FACULTY OR HOD:
 - Answer with Fozia Yusuf Mir as Head of Department (Contact: +91 96979 71503, Email: foziyayusufmir974@gmail.com).`
-          : tourismAsk
-            ? `USER ASKED ABOUT TRAVEL & TOURISM FACULTY OR HOD:
-- Answer with Ms. Ruksana Bashir as Head of Department (Contact: +91 9419201594).`
-            : foodTechAsk
-              ? `USER ASKED ABOUT FOOD TECHNOLOGY FACULTY OR HOD:
+          : garmentAsk
+            ? `USER ASKED ABOUT GARMENT TECHNOLOGY FACULTY OR HOD:
+- Answer with Fozia Yusuf Mir as Head of Department (Contact: +91 96979 71503, Email: foziyayusufmir974@gmail.com).`
+            : tourismAsk
+              ? `USER ASKED ABOUT TRAVEL & TOURISM FACULTY OR HOD:
+- Answer with Ms. Ruksana Bashir as Head of Department (Contact: +91 9419201594, Email: ruksanabashir@gmail.com).`
+              : foodTechAsk
+                ? `USER ASKED ABOUT FOOD TECHNOLOGY FACULTY OR HOD:
 - Answer with Dr. Anjum Riyaz as Head of Department (Contact: +91 6005734357, Email: syedanjum.0599@gmail.com).`
-              : `If asked for an HOD/faculty name not listed above: say that name is not on official public lists yet, give Principal + any related verified contact, and offer [Faculty & Staff](/faculty) and [Contact](/contact).`
-}`;
+                : `If asked for an HOD/faculty name not listed above: say that name is not on official public lists yet, give Principal + any related verified contact, and offer [Faculty & Staff](/faculty) and [Contact](/contact).`
+    }`;
 }

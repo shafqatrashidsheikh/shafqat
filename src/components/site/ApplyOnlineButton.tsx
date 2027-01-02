@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Link } from "@tanstack/react-router";
 import {
@@ -232,7 +232,7 @@ export function ApplyOnlineButton({
             {modalKind === "stale-open" ? (
               <button
                 type="button"
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep"
+                className="btn-primary w-full"
                 onClick={() => {
                   openOfficialPortal(portalUrl);
                   setOpen(false);
@@ -246,17 +246,15 @@ export function ApplyOnlineButton({
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "inline-flex min-h-11 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold transition-colors",
-                modalKind === "stale-open"
-                  ? "border border-border bg-card text-navy hover:bg-light-blue/60"
-                  : "bg-primary text-primary-foreground hover:bg-brand-deep",
+                "w-full",
+                modalKind === "stale-open" ? "btn-secondary" : "btn-primary",
               )}
             >
               {ADMISSION_STATUS_COPY.viewUpdates}
             </a>
             <Link
               to={GPW_ADMISSIONS_PATH}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-navy transition-colors hover:bg-light-blue/60"
+              className="btn-secondary w-full"
               onClick={() => setOpen(false)}
             >
               {ADMISSION_STATUS_COPY.backToGpw}

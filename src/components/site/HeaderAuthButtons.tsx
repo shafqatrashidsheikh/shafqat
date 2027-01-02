@@ -34,7 +34,7 @@ export function HeaderAuthButtons({
           <button
             type="button"
             onClick={() => goTo(portalPath)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-deep active:scale-[0.99] cursor-pointer"
+            className="btn-primary w-full cursor-pointer"
           >
             <span>Open Student Portal</span>
             <span aria-hidden="true">→</span>
@@ -45,7 +45,7 @@ export function HeaderAuthButtons({
               onNavigate?.();
               void signOut().then(() => navigate({ to: "/" }));
             }}
-            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/15 transition-colors cursor-pointer"
+            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-[0.6875rem] border border-destructive/30 bg-destructive/5 px-4 py-2 text-xs font-semibold text-destructive hover:bg-destructive/15 transition-colors cursor-pointer"
           >
             Sign out
           </button>
@@ -58,7 +58,7 @@ export function HeaderAuthButtons({
         <button
           type="button"
           onClick={() => goTo("/login")}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-white px-3 py-2.5 text-sm font-bold text-navy shadow-xs transition-colors hover:bg-light-blue active:scale-[0.99] cursor-pointer"
+          className="btn-secondary w-full px-3 cursor-pointer"
         >
           <LogIn className="size-4 shrink-0 text-brand" aria-hidden="true" />
           <span>Login</span>
@@ -66,7 +66,7 @@ export function HeaderAuthButtons({
         <button
           type="button"
           onClick={() => goTo("/signup")}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-deep active:scale-[0.99] cursor-pointer"
+          className="btn-primary w-full px-3 cursor-pointer"
         >
           <UserPlus className="size-4 shrink-0 text-white" aria-hidden="true" />
           <span>Sign up</span>

@@ -58,16 +58,10 @@ function NotFoundComponent() {
             Let&apos;s get you back to the Government Polytechnic for Women, Srinagar campus.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-brand-deep"
-            >
+            <Link to="/" className="btn-primary">
               Institute Home
             </Link>
-            <Link
-              to="/academics"
-              className="inline-flex items-center justify-center rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-navy transition-colors hover:bg-light-blue"
-            >
+            <Link to="/academics" className="btn-secondary">
               Explore Programs
             </Link>
           </div>
@@ -149,7 +143,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap",
       },
       { rel: "preload", href: LOADER_LOGO_SRC, as: "image" },
       { rel: "preload", href: BOOKS_ART_SRC, as: "image" },
