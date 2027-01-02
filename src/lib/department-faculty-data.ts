@@ -11,6 +11,7 @@ import hodOmca from "@/assets/faculty/hod-omca.jpg";
 import hodGtTt from "@/assets/faculty/hod-gt-tt.jpg";
 import hodFoodTech from "@/assets/faculty/hod-food-technology.jpg";
 import hodTravelTourism from "@/assets/faculty/hod-travel-tourism-office.jpg";
+import hodMedicalLab from "@/assets/faculty/hod-medical-lab-technology.jpg";
 
 export interface DepartmentHod {
   name: string;
@@ -195,8 +196,8 @@ export const TEXTILE_FACULTY_STAFF: DepartmentFacultyStaff = {
   hod: {
     name: "Fozia Yusuf Mir",
     designation: "Head of Department",
-    contact: "+91 7006446534",
-    email: "harishch@outlook.com",
+    contact: "+91 96979 71503",
+    email: "foziyayusufmir974@gmail.com",
     profileImage: hodGtTt,
     message:
       "Welcome to the Department of Textile Technology at Government Polytechnic for Women, Srinagar. Textile engineering blends scientific principles with artistic craftsmanship. Our curriculum provides rigorous training in yarn manufacturing, weaving mechanisms, fabric structure, testing, and modern textile processing. We are dedicated to grooming skilled women technocrats ready for dynamic careers in composite mills, testing laboratories, design studios, and industrial leadership.",
@@ -285,7 +286,7 @@ export const TRAVEL_TOURISM_FACULTY_STAFF: DepartmentFacultyStaff = {
     name: "Ms. Ruksana Bashir",
     designation: "Head of Department",
     contact: "+91 9419201594",
-    email: "", // Not available in reference information; left blank as instructed
+    email: "ruksanabashir@gmail.com",
     profileImage: hodTravelTourism,
     message:
       "Welcome to the Department of Travel & Tourism at Government Polytechnic for Women, Srinagar. Kashmir is world-renowned for its heritage and hospitality, making tourism a cornerstone of regional and global opportunity. Our programme trains students in airline ticketing, tour operations, travel geography, niche tourism, and hospitality management. We empower young women to become dynamic professionals and leaders across the global travel sector.",
@@ -435,10 +436,68 @@ export const MEDICAL_LAB_FACULTY_STAFF: DepartmentFacultyStaff = {
     designation: "Head of Department",
     contact: "(+91) 7006805656",
     email: "sajad68kmr@gmail.com",
+    profileImage: hodMedicalLab,
     message:
       "Welcome to the Department of Medical Lab Technology at Government Polytechnic for Women, Srinagar. We are committed to delivering rigorous vocational and clinical laboratory training, covering diagnostic microbiology, clinical pathology, biochemistry, hematology, and modern healthcare laboratory safety protocols.",
   },
-  faculty: [],
+  faculty: [
+    {
+      sNo: 1,
+      name: "Imtiaz Ahmed Sofi",
+      designation: "Senior Lecturer",
+      qualification: "BSc. MLT (BMLT)",
+      experience: "19 Years",
+    },
+    {
+      sNo: 2,
+      name: "Junid Rashid Wani",
+      designation: "Senior Lecturer",
+      qualification: "MSc. MLT",
+      experience: "17 Years",
+    },
+    {
+      sNo: 3,
+      name: "Javeed Ahmad Bhat",
+      designation: "Senior Lecturer",
+      qualification: "MSc. MLT",
+      experience: "15 Years",
+    },
+    {
+      sNo: 4,
+      name: "Rayees Ahmad Bhat",
+      designation: "Senior Lecturer G-I",
+      qualification: "MSc. MLT (SKIMS University)",
+      experience: "16 Years",
+    },
+    {
+      sNo: 5,
+      name: "Naveen Ahmad Nadaf",
+      designation: "Lecturer-II",
+      qualification: "MSc. MLT Biochemistry",
+      experience: "3 Years",
+    },
+    {
+      sNo: 6,
+      name: "Sharika Manzoor",
+      designation: "Lecturer-II",
+      qualification: "MSc. MLT",
+      experience: "3 Years",
+    },
+    {
+      sNo: 7,
+      name: "Aamir Mohiud Din",
+      designation: "Lecturer-II",
+      qualification: "MSc. Biochemistry",
+      experience: "1 Year",
+    },
+    {
+      sNo: 8,
+      name: "Touseef Rasool Chopan",
+      designation: "Lecturer-II",
+      qualification: "BSc. MLT",
+      experience: "1 Year",
+    },
+  ],
 };
 
 const DEPARTMENT_FACULTY_REGISTRY: Record<string, DepartmentFacultyStaff> = {

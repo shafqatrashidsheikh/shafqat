@@ -42,6 +42,9 @@ import encLabOriginal from "@/assets/departments/enc-lab.jpg";
 import foodTechLabOriginal from "@/assets/departments/food-technology-lab.jpg";
 import cseLabOriginal from "@/assets/departments/computer-engineering-lab.jpg";
 import garmentTechLabOriginal from "@/assets/departments/garment-technology-lab.jpg";
+import textileTechLabOriginal from "@/assets/departments/textile-technology-lab.jpg";
+import omcaLabOriginal from "@/assets/departments/omca-lab.jpg";
+import travelTourismLabOriginal from "@/assets/departments/travel-tourism-lab.jpg";
 
 const FACULTY_SECTION_ORIGINAL_IMAGES: Record<
   string,
@@ -67,6 +70,21 @@ const FACULTY_SECTION_ORIGINAL_IMAGES: Record<
     alt: "Garment Technology workshop with garment pressing machines, sewing station, and pattern illustrations at Government Polytechnic for Women, Srinagar",
     objectPositionClass: "object-[center_68%]",
   },
+  "textile-technology": {
+    src: textileTechLabOriginal,
+    alt: "Textile Technology weaving workshop with looms and yarn cone creel at Government Polytechnic for Women, Srinagar",
+    objectPositionClass: "object-center",
+  },
+  "office-management-computer-applications": {
+    src: omcaLabOriginal,
+    alt: "Office Management and Computer Applications (OMCA) computer workstation laboratory at Government Polytechnic for Women, Srinagar",
+    objectPositionClass: "object-center",
+  },
+  "travel-tourism": {
+    src: travelTourismLabOriginal,
+    alt: "Travel and Tourism smart classroom lecture with world and India maps at Government Polytechnic for Women, Srinagar",
+    objectPositionClass: "object-[center_65%]",
+  },
 };
 
 function getFacultySectionDepartmentImage(slug: string): {
@@ -74,7 +92,11 @@ function getFacultySectionDepartmentImage(slug: string): {
   alt: string;
   objectPositionClass?: string;
 } | undefined {
-  const normalized = slug.toLowerCase().trim();
+  const normalized = slug
+    .toLowerCase()
+    .trim()
+    .replace(/^omca$/, "office-management-computer-applications")
+    .replace(/^travel-and-tourism$/, "travel-tourism");
   if (normalized in FACULTY_SECTION_ORIGINAL_IMAGES) {
     return FACULTY_SECTION_ORIGINAL_IMAGES[normalized];
   }
